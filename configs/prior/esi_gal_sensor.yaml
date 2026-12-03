@@ -1,0 +1,18 @@
+# Prior-work run (Experiment 3b; scripts/run_prior.py). The module protocol is in src/eegtraj/prior/esi_gal_sensor.py.
+# protocol_overrides reach only the config passed to fit / predict; preprocess and make_samples always use PROTOCOL.
+paper: esi_gal_sensor
+cache_dir: dataset/cache/98f5fa6e66  # trials.csv: kinematic onset (D2) and events; raw EEG from dataset/raw
+raw_dir: dataset/raw
+split_config: configs/splits/default.yaml
+folds: loso_main  # loso_main (10 test subjects, train on the 9 other main subjects) | loso_all (12 subjects); 3b protocol is a [DECISION]
+seed: 1
+protocol_overrides: {}  # empty = the module PROTOCOL as delivered (paper protocol)
+scoring:
+  seed: 0  # residual_r_other_trial / residual_r_matched pairing
+  n_permutations: 5
+smoke_settings:  # --smoke: real data, 2 folds, 3 training subjects, 2 series, 10 lifts per series
+  n_folds: 2
+  train_subjects: 3
+  series: [1, 2]
+  trials_per_series: 10
+  protocol_overrides: {training: {max_epochs: 1}}

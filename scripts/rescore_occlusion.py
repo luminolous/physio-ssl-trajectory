@@ -104,7 +104,7 @@ def rescore_run(run: Path, device, max_folds: int | None) -> tuple[list[dict], l
         ckpt = torch.load(run / "models" / f"{fold.name}.pt", map_location="cpu", weights_only=False)
         if abs(ckpt["tau0"] - tau0) > 1e-9 or abs(ckpt["s0"] - s0) > 1e-9:
             raise RuntimeError(f"{run} {fold.name}: rebuilt tau0 / s0 differ from the saved model")
-        enc, _ = build_encoder(enc_cfg, cfg["cache_dir"], names[0])
+        enc, _ = build_encoder(enc_cfg, cfg["cache_dir"], names[0], m["setting"])
         model = StreamDecoder(m["head"], enc, bool(m["ocular"]), TemplateBank.from_templates(tmpl),
                               freeze_encoder=m["setting"] == "frozen", d_fused=int(m["d_fused"]),
                               d_ocular=int(m["d_ocular"]), ocular_channels=int(m["ocular_channels"]),

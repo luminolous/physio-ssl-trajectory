@@ -81,6 +81,7 @@ pydantic==2.14.1
 pydantic-core==2.50.1
 pygments==2.21.0
 pyparsing==3.3.3
+pypdf==7.2.0  # reading paper PDFs for the prior-work protocol check (docs only)
 pytest==9.2.0
 python-dateutil==3.0.0
 pyyaml==6.0.3

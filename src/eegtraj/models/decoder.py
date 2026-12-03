@@ -182,8 +182,12 @@ class StreamDecoder(nn.Module):
         if encoder is not None and freeze_encoder:
             for q in encoder.parameters():
                 q.requires_grad_(False)
+            if hasattr(encoder, "projection_parameters"):  # external encoder: its projection trains in both settings
+                for q in encoder.projection_parameters():
+                    q.requires_grad_(True)
         self.ocular = OcularBranch(channels=ocular_channels, patch=self.patch, d_out=d_ocular) if ocular else None
-        d_in = (encoder.out_norm.normalized_shape[0] if encoder is not None else 0) + (d_ocular if ocular else 0)
+        d_enc = 0 if encoder is None else int(getattr(encoder, "d_out", 0)) or encoder.out_norm.normalized_shape[0]
+        d_in = d_enc + (d_ocular if ocular else 0)
         self.fusion = nn.Sequential(nn.Linear(d_in, d_fused), nn.GELU(), nn.Dropout(dropout),
                                     nn.Linear(d_fused, d_fused), nn.LayerNorm(d_fused))
         n_cond = templates.values.shape[1] if templates is not None else 0
@@ -240,6 +244,8 @@ class StreamDecoder(nn.Module):
             parts.append(tokens)
         elif self.encoder is not None:
             parts.append(self.neural_tokens(eeg))
+        if self.encoder is not None and hasattr(self.encoder, "project"):  # external encoder: trainable proj (job 3)
+            parts[0] = self.encoder.project(parts[0])
         if self.ocular is not None:
             parts.append(self.ocular(eog, self.history))
         return self.fusion(torch.cat(parts, dim=-1))
@@ -319,7 +325,7 @@ class StreamDecoder(nn.Module):
         return lerp(self.prior_mu), lerp(self.prior_sd)
 
     def gate_penalty(self) -> torch.Tensor:
-        if self.encoder is None or self.freeze_encoder:
+        if self.encoder is None or self.freeze_encoder or not hasattr(self.encoder, "gate"):
             return torch.zeros(())
         return self.encoder.gate.prior_penalty()
 

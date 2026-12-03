@@ -30,6 +30,9 @@ def encoder_label(m: dict) -> str:
     enc = m["encoder"]
     if not m["neural"] or enc["source"] == "none":
         return "noenc"
+    if enc["source"] == "external":  # e.g. external-labram, external-labram-random0 (random-weight control, SSL-26)
+        weights = "" if enc.get("weights_path") else f"-random{enc.get('random_seed', 0)}"
+        return f"external-{enc['model']}{weights}"
     if enc["source"] == "random":
         return f"random{enc['random_seed']}"
     return Path(enc["checkpoint"]).parts[-4]  # output/proposed-model/pretrain/<variant>/<run-id>/checkpoints/<file>
@@ -42,7 +45,9 @@ def main() -> None:
     parser.add_argument("--setting", choices=["frozen", "finetune"])
     parser.add_argument("--branches", choices=sorted(BRANCHES))
     parser.add_argument("--head", choices=["direct", "residual", "global_warp", "proposed"])
-    parser.add_argument("--encoder-source", choices=["checkpoint", "random", "none"])
+    parser.add_argument("--encoder-source", choices=["checkpoint", "random", "external", "none"])
+    parser.add_argument("--external-weights", choices=["pretrained", "random"],
+                        help="external encoder: weights_path from the config, or random weights (SSL-26 control)")
     parser.add_argument("--checkpoint", help="stage 1 encoder checkpoint")
     parser.add_argument("--seed", type=int, help="decoder seed")
     parser.add_argument("--name", help="run name (output folder)")
@@ -62,6 +67,8 @@ def main() -> None:
         m["encoder"]["source"] = args.encoder_source
     if args.checkpoint:
         m["encoder"]["checkpoint"] = args.checkpoint
+    if args.external_weights == "random":
+        m["encoder"]["weights_path"] = None
     if args.seed is not None:
         cfg["seed"] = args.seed
     if args.name:

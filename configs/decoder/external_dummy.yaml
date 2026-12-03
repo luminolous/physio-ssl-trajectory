@@ -1,0 +1,63 @@
+# Smoke / test config: the external-encoder path with the dummy encoder. Not an experiment.
+# Settings and variants of Experiments 1-3 are CLI overrides of this file (scripts/run_decoder.py --help).
+name: external_dummy  # output folder: <name>__<head>_<branches>_<setting>_<encoder>
+cache_dir: dataset/cache/98f5fa6e66
+split_config: configs/splits/default.yaml
+folds: loso  # loso (main) | screening (test P3 / P6; tuning only, decided 2026-11-15)
+seed: 1  # decoder seed; the pretraining seed is in the encoder checkpoint (0)
+
+model:
+  head: proposed  # direct | residual | global_warp | proposed
+  neural: true
+  ocular: true
+  setting: frozen  # frozen | finetune
+  encoder:  # tiny contract-following encoder for tests and smokes only (src/eegtraj/models/external/dummy_encoder.py)
+    source: external
+    model: dummy
+    weights_path: null
+    random_seed: 0
+    out_dim: 128
+    chunk: 512
+    grad_chunk: 64
+  d_fused: 128
+  d_ocular: 32
+  ocular_channels: 16
+  a_max: 0.5  # |log A| bound
+  clock_log_range: 0.6931471805599453  # ln 2: tracker clock rate in [0.5, 2] x real time (SSL-19)
+  phase_prior: true  # SSL-20: phase uncertainty with the fold phase prior (false: deterministic phase)
+  sigma_log_range: 2.302585092994046  # ln 10: prior SD scaled by [0.1, 10] (SSL-20)
+  dropout: 0.1
+
+templates:  # landmark-registered templates from each fold's training subjects
+  conditions: [165, 330, 660]
+  n_grid: 201
+
+loss:  # frozen 2026-11-15 (design.md SSL-18; screening sweep after SSL-19 / SSL-20)
+  aux: 0.1
+  delta: 0.01
+  amp: 0.1
+  gate: 0.1  # fine-tune only (frozen: gate fixed, no term)
+
+train:  # design.md "Training budget": identical for every compared model
+  lr_grid: [1.0e-3, 3.0e-4]
+  weight_decay: 0.01
+  max_epochs: 30
+  patience: 5
+  batch_lifts: 16
+  amp: bf16
+  grad_clip: 1.0
+
+scoring:
+  seed: 0  # residual_r_other_trial pairing
+  n_permutations: 5
+
+save_predictions: true
+save_full_stream: true  # also predict every stream sample, LED-on - 1.3 s to the lift-window end (flexibility, from Experiment 3)
+save_models: true  # selected model of every fold -> models/<fold>.pt (for later analysis)
+occlusion:  # neural-branch input only; ocular proxies intact (Experiment 1 / 2)
+  groups: [prefrontal, frontal, occipital, contralateral, ipsilateral]
+
+smoke:  # --smoke
+  n_folds: 2
+  trials_per_subject: 20
+  max_epochs: 2

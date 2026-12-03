@@ -49,6 +49,7 @@ from eegtraj.data.windows import input_channel_names
 from eegtraj.metrics import aggregate_subject, per_trial_metrics
 from eegtraj.models.decoder import StreamDecoder, decoder_loss
 from eegtraj.models.encoder import CausalEncoder, n_parameters
+from eegtraj.models.external import ExternalTokenEncoder, build_external
 from eegtraj.preprocessing.reference import CHANNEL_SETS
 from eegtraj.models.landmark_template import (LandmarkTemplates, PhasePrior, TemplateBank, expected_template,
                                               fit_phase_prior, fold_templates, lift_landmarks)
@@ -64,11 +65,15 @@ def set_seeds(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
 
 
-def build_encoder(enc_cfg: dict[str, Any], cache_dir: str, subject: str) -> tuple[CausalEncoder | None, dict]:
-    """Encoder from a stage 1 checkpoint, a seeded random init, or None. Returns (encoder, info)."""
+def build_encoder(enc_cfg: dict[str, Any], cache_dir: str, subject: str,
+                  setting: str = "frozen") -> tuple[CausalEncoder | ExternalTokenEncoder | None, dict]:
+    """Encoder from a stage 1 checkpoint, a seeded random init, an external encoder (job 3 contract), or None.
+    Returns (encoder, info). ``setting`` only matters for external encoders (frozen backbone or not)."""
     source = enc_cfg["source"]
     if source == "none":
         return None, {"source": "none"}
+    if source == "external":
+        return build_external(enc_cfg, input_channel_names(cache_dir, subject, "broadband", "all"), setting)
     if source == "checkpoint":
         ckpt = torch.load(enc_cfg["checkpoint"], map_location="cpu", weights_only=False)
         arch = ckpt["encoder"]
@@ -401,7 +406,7 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
                 aux[(s, l.trial_row)] = aux_patch_targets(l, classes)
 
         def make_model() -> StreamDecoder:
-            enc, _ = build_encoder(enc_cfg, cfg["cache_dir"], names[0])
+            enc, _ = build_encoder(enc_cfg, cfg["cache_dir"], names[0], m["setting"])
             return StreamDecoder(m["head"], enc, bool(m["ocular"]), TemplateBank.from_templates(tmpl),
                                  freeze_encoder=m["setting"] == "frozen", d_fused=int(m["d_fused"]),
                                  d_ocular=int(m["d_ocular"]), ocular_channels=int(m["ocular_channels"]),
@@ -411,7 +416,7 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
                                  dropout=float(m["dropout"]))
 
         probe_model = make_model().to(device)
-        _, enc_info = build_encoder(enc_cfg, cfg["cache_dir"], names[0])
+        _, enc_info = build_encoder(enc_cfg, cfg["cache_dir"], names[0], m["setting"])
         tokens = None
         if probe_model.encoder is not None and m["setting"] == "frozen":
             for s in names:
