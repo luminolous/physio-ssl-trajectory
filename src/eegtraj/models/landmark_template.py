@@ -100,8 +100,11 @@ class LandmarkTemplates:
 
 def fit_landmark_templates(subjects: Sequence[SubjectSamples], train_subjects: Sequence[str],
                            conditions: Sequence[int] = (165, 330, 660), n_grid: int = 201,
-                           condition_column: str = "weight_g") -> LandmarkTemplates:
+                           condition_column: str = "weight_g", pooled: bool = False) -> LandmarkTemplates:
     """Fit the templates from the lifts of ``train_subjects`` only (other subjects in ``subjects`` are ignored).
+
+    ``pooled``: one template from the lifts of all ``conditions`` together, returned as the single condition 0
+    (Experiment 3 ablation "single template", SSL-24).
 
     Lifts whose landmarks are not strictly increasing are skipped and counted in ``n_excluded``.
     """
@@ -123,13 +126,19 @@ def fit_landmark_templates(subjects: Sequence[SubjectSamples], train_subjects: S
             c = int(tr[condition_column].iloc[row])
             if c not in sums:
                 continue
+            if pooled:
+                c = conditions[0]
             a, b = int(tr.offset_start.iloc[row]), int(tr.offset_end.iloc[row])
             sums[c] += register_lift(s.target[:, a:b], s.fs_hz, m[row], fractions, grid)
             counts[c] += 1
-    missing = [c for c in conditions if counts[c] == 0]
+    missing = [c for c in (conditions[:1] if pooled else conditions) if counts[c] == 0]
     if missing:
         raise ValueError(f"no training lifts for conditions {missing}")
-    values = np.stack([sums[c] / counts[c] for c in conditions]).astype(np.float32)
+    if pooled:
+        values = (sums[conditions[0]] / counts[conditions[0]])[None].astype(np.float32)
+        conditions, counts = (0,), {0: counts[conditions[0]]}
+    else:
+        values = np.stack([sums[c] / counts[c] for c in conditions]).astype(np.float32)
     return LandmarkTemplates(tuple(int(c) for c in conditions), grid, values, fractions,
                              np.median(np.concatenate(since_cue), axis=0), counts, tuple(s.subject for s in train),
                              int(sum((~k).sum() for k in keep)))

@@ -390,7 +390,7 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
                          train_masks={s: masks_all[s] for s in fold.train_subjects}, val_masks={}, logger=logger)
         template = fit_cue_template(train_samples, ctx)
         tmpl = fold_templates([subj[s].samples for s in names], fold, conditions=tuple(cfg["templates"]["conditions"]),
-                              n_grid=int(cfg["templates"]["n_grid"]))
+                              n_grid=int(cfg["templates"]["n_grid"]), pooled=bool(cfg["templates"].get("pooled", False)))
         tau0, s0 = cue_phase_params(train_samples)
         prior = fit_phase_prior([subj[s].samples for s in names], fold.train_subjects, tmpl.fractions)
         prior_dict = {"t0": prior.t0, "dt": prior.dt, "mu": prior.mu, "sd": prior.sd} if m.get("phase_prior", True) else None

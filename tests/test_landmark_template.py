@@ -133,3 +133,15 @@ def test_real_lifts_round_trip_through_their_own_landmarks():
         back = np.stack([np.interp(time_to_phase(t[inside], m[row], frac), grid, reg[k]) for k in range(3)])
         errs.append(np.abs(back - y[:, inside]).max())
     assert max(errs) < 0.2  # cm
+
+
+def test_pooled_single_template_is_the_count_weighted_mean_of_the_conditions():
+    """Experiment 3 ablation "single template" (SSL-24): one template from the lifts of all conditions."""
+    rng = np.random.default_rng(4)
+    subjects = [fake_subject(f"P{i}", 9, 10.0, rng) for i in (1, 2)]
+    per = fit_landmark_templates(subjects, ("P1", "P2"), n_grid=201)
+    one = fit_landmark_templates(subjects, ("P1", "P2"), n_grid=201, pooled=True)
+    assert one.conditions == (0,) and one.values.shape == (1, 3, 201)
+    w = np.array([per.counts[c] for c in per.conditions], dtype=float)
+    assert one.counts[0] == w.sum()
+    np.testing.assert_allclose(one.values[0], np.tensordot(w / w.sum(), per.values, axes=1), atol=1e-5)

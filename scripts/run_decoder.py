@@ -53,6 +53,9 @@ def main() -> None:
     parser.add_argument("--name", help="run name (output folder)")
     parser.add_argument("--folds", choices=["loso", "screening"], help="screening: test P3 / P6 (tuning only)")
     parser.add_argument("--loss", default="", help="loss weight overrides, e.g. aux=0.1,delta=0.01")
+    parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                        help="override an existing config key, dotted path, YAML value (e.g. model.phase_prior=false); "
+                             "repeatable; used for the Experiment 3 ablation rows")
     parser.add_argument("--sweep", action="store_true", help="tuning run: writes under decoder-sweep/")
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -82,6 +85,15 @@ def main() -> None:
         if key not in cfg["loss"]:
             raise SystemExit(f"unknown loss weight {key!r}; choose from {sorted(cfg['loss'])}")
         cfg["loss"][key] = float(value)
+    for item in args.set:
+        path, value = item.split("=", 1)
+        *parents, last = path.split(".")
+        node = cfg
+        for k in parents:
+            node = node[k]
+        if last not in node:
+            raise SystemExit(f"unknown config key {path!r}")
+        node[last] = yaml.safe_load(value)
     cfg["smoke_run"] = args.smoke
     branches = next(k for k, v in BRANCHES.items() if v == (m["neural"], m["ocular"]))
     folder = f"{cfg['name']}__{m['head']}_{branches}_{m['setting']}_{encoder_label(m)}"
