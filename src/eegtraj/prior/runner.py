@@ -121,6 +121,46 @@ def make_subject_samples(sd: SubjectData, mod: ModuleType, entry: PriorEntry, kw
     return {k: np.concatenate(v) for k, v in parts.items()}
 
 
+def subject_X(sd: SubjectData, mod: ModuleType, kw: dict) -> np.ndarray:
+    """X of one subject for one variant, same order as ``make_subject_samples`` (rebuilt per fold to save memory)."""
+    return np.concatenate([mod.make_samples(s["eeg_pp"], s["fs"], s["kin"], s["trials"], **kw)[0] for s in sd.series])
+
+
+def gather_training(data: dict[str, SubjectData], mod: ModuleType, kw: dict, subjects: list[str],
+                    keep: dict[str, np.ndarray], masks: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndarray]:
+    """Training and validation X of the training subjects, written into preallocated arrays one subject at a time
+    (peak memory: the two outputs plus one subject's samples)."""
+    sizes = [(int(m.sum()), int(v.sum())) for m, v in masks]
+    X_tr = X_va = None
+    i = j = 0
+    for s, (m, v), (a, b) in zip(subjects, masks, sizes):
+        X = subject_X(data[s], mod, kw)
+        if len(X) != len(keep[s]):
+            raise ValueError("make_samples returned a different number of samples than at the first build")
+        X = X[keep[s]]
+        if X_tr is None:
+            X_tr = np.empty((sum(x for x, _ in sizes), *X.shape[1:]), dtype=X.dtype)
+            X_va = np.empty((sum(y for _, y in sizes), *X.shape[1:]), dtype=X.dtype)
+        X_tr[i:i + a], X_va[j:j + b] = X[m], X[v]
+        i, j = i + a, j + b
+        del X
+    return X_tr, X_va
+
+
+def axis_variant_plan(axis_variants: dict) -> tuple[dict[str, list[dict]], dict[str, list[int]]]:
+    """``axis_variants`` (group -> {x, y, z: variant kwargs}) -> the distinct variants per group and, per axis, the
+    index of the variant whose test prediction is used (fixed choice, no search; SSL-32)."""
+    variants, pick = {}, {}
+    for group, per_axis in axis_variants.items():
+        kws: list[dict] = []
+        for a in ("x", "y", "z"):
+            if dict(per_axis[a]) not in kws:
+                kws.append(dict(per_axis[a]))
+        variants[group] = kws
+        pick[group] = [kws.index(dict(per_axis[a])) for a in ("x", "y", "z")]
+    return variants, pick
+
+
 def fit_template(ys: list[np.ndarray], bins: list[np.ndarray]) -> tuple[np.ndarray, int]:
     """template_cue under the module's protocol: mean target per bin of time since LED-on (training subjects)."""
     y, b = np.concatenate(ys), np.concatenate(bins)
@@ -218,7 +258,12 @@ def run(cfg: dict[str, Any], run_dir: Path,
         logger.info("%s: %d series, %d lifts preprocessed in %.0f s", s, len(recs),
                     sum(len(r.trials) for r in recs), time.time() - t0)
 
-    variants = entry.variants(mod)
+    if cfg.get("axis_variants"):  # fixed per-axis variants (paper's reported best), no variant search (SSL-32)
+        variants, axis_pick = axis_variant_plan(cfg["axis_variants"])
+    else:
+        variants, axis_pick = entry.variants(mod), {}
+    stride = int(cfg.get("train_stride", 1))  # every stride-th target of training / validation samples (SSL-32)
+    logger.info("variants %s, axis choice %s, train_stride %d", variants, axis_pick or "validation / single", stride)
     fitters = entry.fitters(mod)
     val_split = entry.val_split(mod)
     n_perm = int(cfg["scoring"]["n_permutations"])
@@ -235,20 +280,25 @@ def run(cfg: dict[str, Any], run_dir: Path,
         truth: dict = {}
         for vi, kw in enumerate(kws):
             t0 = time.time()
-            samples = {s: make_subject_samples(data[s], mod, entry, kw) for s in subjects}
-            logger.info("%s variant %s: samples built in %.0f s (%s)", group, kw or "default", time.time() - t0,
-                        {s: v["X"].shape for s, v in list(samples.items())[:1]})
+            samples = {}  # per subject: everything but X (X is rebuilt per fold, see gather_training)
+            for s in subjects:
+                smp = make_subject_samples(data[s], mod, entry, kw)
+                shape = smp.pop("X").shape
+                samples[s] = smp
+            logger.info("%s variant %s: samples built in %.0f s (last subject X %s)", group, kw or "default",
+                        time.time() - t0, shape)
             for fold in folds:
                 test = fold.test_subjects[0]
                 train = list(fold.train_subjects)
-                masks = val_split([samples[s]["key"] for s in train], seed)
-                X_tr = np.concatenate([samples[s]["X"][m] for s, (m, _) in zip(train, masks)])
-                y_tr = np.concatenate([samples[s]["y"][m] for s, (m, _) in zip(train, masks)])
-                X_va = np.concatenate([samples[s]["X"][v] for s, (_, v) in zip(train, masks)])
-                y_va = np.concatenate([samples[s]["y"][v] for s, (_, v) in zip(train, masks)])
+                keep = {s: (samples[s]["t"] % stride == 0) if stride > 1 else np.ones(len(samples[s]["t"]), bool)
+                        for s in train}
+                masks = val_split([samples[s]["key"][keep[s]] for s in train], seed)
+                X_tr, X_va = gather_training(data, mod, kw, train, keep, masks)
+                y_tr = np.concatenate([samples[s]["y"][keep[s]][m] for s, (m, _) in zip(train, masks)])
+                y_va = np.concatenate([samples[s]["y"][keep[s]][v] for s, (_, v) in zip(train, masks)])
                 norm = mod.Normalizer().fit(X_tr)  # training portion of the training subjects only
                 X_tr, X_va = norm.transform(X_tr), norm.transform(X_va)
-                X_te = norm.transform(samples[test]["X"])
+                X_te = norm.transform(subject_X(data[test], mod, kw))  # every test sample, no stride
                 te = samples[test]
                 if vi == 0:
                     tmpl = fit_template([samples[s]["y"] for s in train], [samples[s]["bins"] for s in train])
@@ -276,7 +326,11 @@ def run(cfg: dict[str, Any], run_dir: Path,
             floor["repo"]["residual_r_matched"] = 0.0  # rigid predictor: 0 by definition (SSL-27); computed value is NaN
             floors.setdefault(group, {})[test] = floor
             for name, fits in store[fold.name].items():
-                if entry.select == "per_axis_val_r" and len(fits) > 1:
+                if group in axis_pick:
+                    best = axis_pick[group]
+                    pred = np.stack([fits[best[a]]["test"][:, a] for a in range(3)], axis=1)
+                    selection.setdefault(group, {}).setdefault(name, {})[fold.name] = [fits[b]["kw"] for b in best]
+                elif entry.select == "per_axis_val_r" and len(fits) > 1:
                     best = []
                     for a in range(3):
                         vals = [_pearson(f["val"][0][:, a], f["val"][1][:, a]) for f in fits]
@@ -308,7 +362,8 @@ def run(cfg: dict[str, Any], run_dir: Path,
                                             "repo": summarize({s: v["repo"] for s, v in floors[group].items()})}
     metrics = {"paper": cfg["paper"], "module": entry.module, "folds": cfg["folds"], "smoke": smoke, "seed": seed,
                "fold_subjects": {f.name: {"train": list(f.train_subjects), "test": list(f.test_subjects)} for f in folds},
-               "fit_config": config, "per_subject": results, "template_cue": floors, "selection": selection,
+               "fit_config": config, "train_stride": stride, "axis_variants": cfg.get("axis_variants"),
+               "per_subject": results, "template_cue": floors, "selection": selection,
                "aggregate": aggregate,
                "notes": ["paper scores use the module's own r definition; repo scores follow protocol D7 per trial",
                          "template_cue: training-subject mean target per bin of time since LED-on on the module's samples",

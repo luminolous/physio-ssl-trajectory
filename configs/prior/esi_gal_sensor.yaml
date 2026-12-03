@@ -4,7 +4,15 @@ paper: esi_gal_sensor
 cache_dir: dataset/cache/98f5fa6e66  # trials.csv: kinematic onset (D2) and events; raw EEG from dataset/raw
 raw_dir: dataset/raw
 split_config: configs/splits/default.yaml
-folds: loso_main  # loso_main (10 test subjects, train on the 9 other main subjects) | loso_all (12 subjects); Experiment 3b runs both (SSL-30)
+folds: loso_all  # 12 subjects as in the paper; Experiment 3b runs loso_all only for ESI-GAL (SSL-32)
+# Reported best configuration reproduced; window search not repeated (SSL-32): the paper's best window per axis
+# (Table V, lag 50 ms; chosen by the authors on their test results). One rEEGNet per window; x and y from 400 ms, z from 450 ms.
+axis_variants:
+  lag50:
+    x: {window_ms: 400, lag_ms: 50, ref_window_ms: 450}
+    y: {window_ms: 400, lag_ms: 50, ref_window_ms: 450}
+    z: {window_ms: 450, lag_ms: 50, ref_window_ms: 450}
+train_stride: 5  # training and validation samples every 50 ms; test samples all (stride not stated in paper; SSL-32)
 seed: 1
 protocol_overrides: {}  # empty = the module PROTOCOL as delivered (paper protocol)
 scoring:

@@ -187,3 +187,33 @@ def test_test_subject_data_does_not_reach_training(tmp_path, monkeypatch, key, o
     assert len(seen) == 2 and seen[0].keys() == seen[1].keys()
     for k in seen[0]:
         assert np.array_equal(seen[0][k], seen[1][k]), k
+
+
+def test_fixed_axis_windows_and_training_stride(tmp_path, monkeypatch):
+    """SSL-32: fixed per-axis windows (no search), stride on training / validation samples only, all test samples."""
+    entry, mod = load("esi_gal_sensor")
+    seen = []
+    fit = mod.fit
+
+    def spy(X_tr, y_tr, X_va, y_va, config, seed):
+        seen.append((X_tr.shape, len(X_va)))
+        return fit(X_tr, y_tr, X_va, y_va, config, seed)
+    monkeypatch.setattr(mod, "fit", spy)
+    cfg = base_cfg("esi_gal_sensor", {"training": {"max_epochs": 1, "device": "cpu"}})
+    cfg["subjects"] = ["P1"]
+    w = {"lag_ms": 50, "ref_window_ms": 450}
+    cfg["axis_variants"] = {"lag50": {"x": {"window_ms": 400, **w}, "y": {"window_ms": 400, **w},
+                                      "z": {"window_ms": 450, **w}}}
+    loader = fake_loader(n_trials=6)
+    full = {}
+    for stride in (1, 5):
+        cfg["train_stride"] = stride
+        (tmp_path / str(stride)).mkdir()
+        out = run(cfg, tmp_path / str(stride), loader=loader)
+        chosen = out["selection"]["lag50"]["reegnet"]["loso_P1"]
+        assert [c["window_ms"] for c in chosen] == [400, 400, 450]
+        full[stride] = np.load(tmp_path / str(stride) / "predictions" / "lag50__reegnet__P1.npz")["y_true"]
+    assert [s[0][2] for s in seen] == [40, 45, 40, 45]  # two windows per run, one fit each
+    n1, n5 = seen[0][0][0] + seen[0][1], seen[2][0][0] + seen[2][1]
+    assert abs(n5 - n1 / 5) <= n1 * 0.02 + 20  # training + validation strided
+    assert np.array_equal(full[1], full[5])  # every test sample scored

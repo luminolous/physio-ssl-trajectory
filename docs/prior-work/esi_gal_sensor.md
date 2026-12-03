@@ -28,7 +28,8 @@ Setting reproduced: inter-subject, sensor domain, rEEGNet. No source imaging, no
 | Conv padding, BN eps / momentum | "same", Keras defaults | — | not stated |
 | Training | batch 64, Adam, MSE, max 400 epochs, early stopping patience 5 on validation MSE | Sec. II-E | as paper |
 | lr, validation fraction | 1e-3, 10 % of the training subjects' trials | — | not stated |
-| Window per axis | one rEEGNet per window (3 outputs); per axis the window with the best validation r on the training subjects | Table V bold entries: best window per axis read from the test results | **difference by design** (no-leak rule) |
+| Window per axis | Experiment 3b: fixed, 400 ms for x and y, 450 ms for z, one rEEGNet per window (`axis_variants` in `configs/prior/esi_gal_sensor.yaml`); the module's own `run_fold` keeps the validation search | Table V bold entries: best window per axis read from the test results | reported best configuration reproduced; window search not repeated (SSL-32) |
+| Training stride | Experiment 3b: training and validation samples every 50 ms (`train_stride: 5`); test samples every 10 ms | — | not stated in paper (SSL-32) |
 
 ## Differences from the paper
 
@@ -38,8 +39,8 @@ Remaining differences:
 
 1. **Channel names** are not in the paper (Jain & Kumar 2023 without the occipital channels).
 2. **ICA**: automatic component choice instead of manual (stated by the contributor).
-3. **Window per axis** chosen on validation, not on the test results (stated by the contributor; required by the no-leakage rule).
-4. **Folds**: 4-fold with random assignment (paper) vs. the repository LOSO; Experiment 3b runs `loso_all` and `loso_main` (SSL-30).
+3. **Window per axis**: Experiment 3b uses the paper's reported best windows (x, y 400 ms; z 450 ms) without a search (SSL-32). The authors chose them on their test results for the same 12 subjects; this is not a leak of our test data, but the configuration is not chosen independently of test performance and is labelled "reported best configuration reproduced; window search not repeated".
+4. **Folds**: 4-fold with random assignment (paper) vs. LOSO; Experiment 3b runs `loso_all` only for ESI-GAL (SSL-32).
 5. **Onset and per-series processing** as for job 1 (SSL-29).
 
 ## Causality
