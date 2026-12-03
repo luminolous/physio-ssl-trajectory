@@ -4,7 +4,7 @@ paper: example
 cache_dir: dataset/cache/98f5fa6e66  # trials.csv: kinematic onset (D2) and events; raw EEG from dataset/raw
 raw_dir: dataset/raw
 split_config: configs/splits/default.yaml
-folds: loso_main  # loso_main (10 test subjects, train on the 9 other main subjects) | loso_all (12 subjects); 3b protocol is a [DECISION]
+folds: loso_main  # loso_main (10 test subjects, train on the 9 other main subjects) | loso_all (12 subjects); Experiment 3b runs both (SSL-30)
 seed: 1
 protocol_overrides: {}
 scoring:

@@ -1,6 +1,6 @@
 # Protocol check: Jain & Kumar 2023 (contributor job 1)
 
-Code: `src/eegtraj/prior/jain_kumar_2023.py` (received 2026-12-03; docstrings translated to English, code unchanged, SSL-29).
+Code: `src/eegtraj/prior/jain_kumar_2023.py` (received 2026-12-03; docstrings translated to English, SSL-29; ICA added by the repository, SSL-31).
 Paper: A. Jain, L. Kumar, "Subject-independent trajectory prediction using pre-movement EEG during grasp and lift task", Biomedical Signal Processing and Control 86 (2023) 105160, journal version (`docs/prior-work/jain_kumar_2023.pdf`, 9 pages). Checked against the paper text, 2026-12-03.
 
 Setting reproduced: inter-subject LOSO, CNN-LSTM and mLR, band FB1, EEG window −350 to 0 ms (Table 5).
@@ -13,7 +13,7 @@ Setting reproduced: inter-subject LOSO, CNN-LSTM and mLR, band FB1, EEG window �
 | Re-reference | average of all 32, before channel selection | Sec. 2.2 (average re-referencing; order vs. selection not stated) | order not stated |
 | Band-pass | FIR 0.1–40 Hz, zero phase | Sec. 2.2 ("FIR filter") | as paper |
 | Band-pass window / transition | Hamming, 0.1 Hz (16,501 taps at 500 Hz) | — | not stated |
-| ICA | skipped | Sec. 2.2 (ICA removes eye and muscle artifacts) | **difference** |
+| ICA | automatic symmetric FastICA per recording, 3–6 EOG / EMG-like components removed (`esi_gal_sensor.ica_remove_artifacts`), after the average reference, before downsampling | Sec. 2.2 (ICA removes eye and muscle artifacts) | algorithm and component choice not stated (added by the repository, SSL-31; the contributor skipped ICA) |
 | Sampling rate | 100 Hz | Sec. 2.2 | as paper |
 | Band | FB1, 0.5–3 Hz | Sec. 3.1; FB1 kept for later analyses, Sec. 4.1.1 | as paper |
 | FB1 filter | 4th-order Hamming FIR, zero phase by `filtfilt` | Sec. 3.1 ("zero-phased 4th order Hamming-windowed FIR") | order as paper; `filtfilt` not stated |
@@ -34,11 +34,11 @@ Setting reproduced: inter-subject LOSO, CNN-LSTM and mLR, band FB1, EEG window �
 
 ## Differences from the paper
 
-1. **ICA not implemented** (stated by the contributor). The paper removes eye and muscle components; the components are not described. Eye activity therefore stays in the reproduced input (frontal channels F3, Fz, F4 are in the montage).
+1. **ICA**: the contributor skipped it. Added by the repository (SSL-31) with the automatic step of the ESI-GAL module (same authors, same description), in the paper's order. Manual EEGLAB selection is replaced by an automatic score. `PROTOCOL["preprocess"]["ica"] = "skipped"` gives the contributor version.
 2. **Onset**: the paper uses the onset given in the dataset (`tHandStart`); the runner passes the kinematic onset (protocol D2, SSL-29). They differ by more than 0.3 s in 3.2 % of lifts.
 3. **Per-series processing** (SSL-29): z-score and kinematic min–max are computed per HS series instead of per subject recording.
 4. **FB1 by `filtfilt`**: a forward-backward pass squares the 5-tap magnitude response; EEGLAB's zero-phase FIR is one pass with delay compensation. Which one the paper used is not stated.
-5. **Training subjects**: the paper trains each LOSO fold on the other 11 subjects (`folds: loso_all`); the main protocol uses 9 (`loso_main`, screening subjects unused). The choice for Experiment 3b is a [DECISION].
+5. **Training subjects**: the paper trains each LOSO fold on the other 11 subjects (`folds: loso_all`); the main protocol uses 9 (`loso_main`, screening subjects unused). Experiment 3b runs both (SSL-30).
 
 ## Causality
 

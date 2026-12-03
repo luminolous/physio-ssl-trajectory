@@ -10,8 +10,9 @@ The mLR baseline is NOT implemented: the paper gives no description of its featu
 formulation (only that it is "multiple linear regression"), so it cannot be reproduced faithfully.
 
 Experiments (what the owner runs on real data)
-  * 4 lag experiments: PROTOCOL["lags_ms"] = 50, 100, 150, 200 ms (paper Table 4/5 grid; the
-    "100 ms" in the brief is only the lag that happened to be best in the paper, not a setting).
+  * Lag: PROTOCOL["lags_ms"] = [50] ms. The paper's inter-subject analysis (Sec. III-B, Table V) uses
+    only the 50 ms lag; the 50-200 ms grid belongs to the intra-subject Table IV. Changed from the
+    contributor's 4-lag grid by the repository (SSL-31, user decision 2026-12-03).
   * Window grid: PROTOCOL["windows_ms"] = 250 ... 450 ms (paper grid).
   * 4-fold cross-validation over the 12 subjects: 9 subjects train + validation, 3 subjects test
     (make_folds, run_fold, run_cv). Paper does not say how subjects are assigned to folds
@@ -29,12 +30,18 @@ Deviations from the paper (also marked inline)
   1. ICA: the paper removes 3-6 independent components per subject, chosen manually in EEGLAB
      (EOG/EMG components projecting mostly over frontal areas). Here: symmetric FastICA (tanh) on
      the subject's own data, and an automatic choice of 3-6 components (see ica_remove_artifacts).
-     Both the algorithm and the automatic choice are # not stated in paper. ICA runs after
-     downsampling to 100 Hz; band-pass/CAR/decimation and the spatial unmixing commute, so the
-     result equals ICA-then-downsample up to estimation noise.
+     Both the algorithm and the automatic choice are # not stated in paper. ICA runs at the raw
+     rate before downsampling, in the paper's order (repository change, SSL-31; the contributor ran
+     it after downsampling).
   2. Window position: the paper says "EEG data up to 650 ms prior to movement onset" with windows
      250-450 ms and lags 50-200 ms (450 + 200 = 650). Implemented as: for the target position at
      time t, input = EEG in samples [t - lag - window, t - lag). Targets cover onset .. hand_stop.
+
+EEG normalisation (Eq. 2): each of the 18 channels is z-scored with the mean and standard deviation
+of that channel's own preprocessed signal (each subject, each recording passed to preprocess), as in
+the paper. This is transductive for the test subject (unlabelled EEG statistics only, same class as
+the repository protocol D9). The Normalizer is therefore the identity. Repository change, SSL-31: the
+contributor fitted the z-score on the training subjects' samples instead.
 
 Input to the model: (n, 18, W) float32, 100 Hz. Output: (n, 3) in [0, 1]-scaled units (min-max
 per subject, per axis), so Pearson r is unaffected by that scaling.
@@ -50,7 +57,8 @@ from torch import nn
 from torch.nn import functional as F
 
 PROTOCOL: dict = {
-    # --- channels (paper Sec. 2.2): 18 sensors around the motor cortex
+    # --- channels: the paper (Sec. II-B) gives "eighteen EEG sensors around the motor-cortex region"
+    # but no names  # not stated in paper: Jain & Kumar 2023's montage without O1, Oz, O2
     "channels": ["F3", "Fz", "F4", "FC5", "FC1", "FC2", "FC6", "C3", "Cz", "C4",
                  "CP5", "CP1", "CP2", "CP6", "P7", "P3", "Pz", "P4"],
     # --- sampling
@@ -77,7 +85,7 @@ PROTOCOL: dict = {
     "kin_lowpass_order": 4,      # not stated in paper (zero-phase Butterworth assumed)
     "kin_minmax": "per_subject_per_axis",  # not stated in paper whether per subject; r is invariant to it
     # --- windowing / experiments
-    "lags_ms": [50, 100, 150, 200],        # the 4 lag experiments
+    "lags_ms": [50],                       # inter-subject: 50 ms only (paper Sec. III-B, Table V; SSL-31)
     "windows_ms": [250, 300, 350, 400, 450],  # window grid; per-axis window picked on validation (see docstring)
     "window_ms": 400,            # default only for direct make_samples calls; run_fold does not use it
     "lag_ms": 50,                # default only for direct make_samples calls; run_fold takes lag_ms explicitly
@@ -198,14 +206,15 @@ def ica_remove_artifacts(x: np.ndarray, fs_hz: float, ch_names: list[str]) -> tu
 
 # --------------------------------------------------------------------------- preprocessing
 def preprocess(eeg: np.ndarray, fs_hz: float, ch_names: list[str]) -> tuple[np.ndarray, float, list[str]]:
-    """Band-pass, common average reference, downsample, ICA artifact removal, select 18 channels.
+    """Band-pass, common average reference, ICA artifact removal, downsample, select 18 channels, z-score.
 
     Args:
         eeg: float32 (n_channel, n_sample), microvolts, continuous raw EEG at ``fs_hz`` (Hz).
         fs_hz: sampling rate of ``eeg`` in Hz (500 expected).
         ch_names: the 32 channel names, same order as ``eeg``.
     Returns:
-        (eeg_pp, fs_out, ch_out): float32 (18, n_sample_out) in microvolts, 100.0 Hz, selected names.
+        (eeg_pp, fs_out, ch_out): float32 (18, n_sample_out), z-scored per channel (Eq. 2), 100.0 Hz,
+        selected names.
     Uses only this subject's own signal; no cross-subject statistics.
     """
     cfg = PROTOCOL
@@ -220,6 +229,9 @@ def preprocess(eeg: np.ndarray, fs_hz: float, ch_names: list[str]) -> tuple[np.n
     # common average reference over all channels (paper order: before ICA / channel selection)
     x = x - x.mean(axis=0, keepdims=True)
 
+    # ICA on this subject only, at the raw rate, before downsampling (paper order; SSL-31)
+    x, _ = ica_remove_artifacts(x, fs_hz, ch_names)
+
     fs_out = float(cfg["fs_hz"])
     if abs(fs_hz - fs_out) > 1e-9:
         ratio = fs_hz / fs_out
@@ -228,15 +240,15 @@ def preprocess(eeg: np.ndarray, fs_hz: float, ch_names: list[str]) -> tuple[np.n
             raise ValueError(f"fs_hz={fs_hz} is not an integer multiple of {fs_out}")
         x = signal.resample_poly(x, up=1, down=down, axis=-1)
 
-    # ICA on this subject only, at 100 Hz (see module docstring, deviation 1)
-    x, _ = ica_remove_artifacts(x, fs_out, ch_names)
-
     lookup = {n.strip().lower(): i for i, n in enumerate(ch_names)}
     missing = [c for c in cfg["channels"] if c.lower() not in lookup]
     if missing:
         raise ValueError(f"channels not found in ch_names: {missing}")
     idx = [lookup[c.lower()] for c in cfg["channels"]]
-    return x[idx].astype(np.float32), fs_out, list(cfg["channels"])
+    x = x[idx]
+    # Eq. 2: per-channel z-score with this signal's own mean and SD (SSL-31)
+    x = (x - x.mean(axis=1, keepdims=True)) / np.maximum(x.std(axis=1, keepdims=True), 1e-8)
+    return x.astype(np.float32), fs_out, list(cfg["channels"])
 
 
 def _prep_kinematics(kin: np.ndarray, raw_fs_hz: float, fs_out_hz: float) -> np.ndarray:
@@ -343,28 +355,16 @@ def make_folds(subject_ids: list[int], n_folds: int | None = None,
 
 # --------------------------------------------------------------------------- normalization
 class Normalizer:
-    """Per-channel z-score. Statistics come only from the training samples passed to fit().
+    """Identity: the paper's z-score (Eq. 2) is applied per signal in preprocess (SSL-31).
 
-    X is (n, C, W); mean/std are computed per channel over all n and W.
+    Kept for the contract; fit() learns nothing, so no statistics cross subjects.
     """
 
     def fit(self, X_train: np.ndarray) -> "Normalizer":
-        n, c, w = X_train.shape
-        s = np.zeros(c, dtype=np.float64)
-        ss = np.zeros(c, dtype=np.float64)
-        for i in range(0, n, 8192):  # chunked: X_train can be very large
-            chunk = X_train[i:i + 8192].astype(np.float64)
-            s += chunk.sum(axis=(0, 2))
-            ss += (chunk ** 2).sum(axis=(0, 2))
-        cnt = float(n * w)
-        mean = s / cnt
-        var = np.maximum(ss / cnt - mean ** 2, 0.0)
-        self.mean_ = mean.astype(np.float32)[None, :, None]
-        self.std_ = np.maximum(np.sqrt(var), 1e-8).astype(np.float32)[None, :, None]
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        return ((X - self.mean_) / self.std_).astype(np.float32)
+        return np.asarray(X, dtype=np.float32)
 
 
 # --------------------------------------------------------------------------- model (rEEGNet, Table 1)

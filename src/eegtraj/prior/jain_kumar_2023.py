@@ -17,8 +17,12 @@ Things to know before comparing numbers
    in Table 5 of the journal version; the "Average" column of that table duplicates the S12 column. The
    12-subject mean in the same table (CNN-LSTM, -350 to 0): x 0.760, y 0.778, z 0.481 (mean 0.673), equal to
    Table III of arXiv v2. The mLR mean at the same window is about 0.226 / 0.224 / 0.225.
-2. ICA (EEGLAB) to remove eye/muscle artifacts is NOT implemented: the removed components are not
-   described in the paper and an ICA library is not allowed. This is a deliberate deviation.
+2. ICA (paper: EEGLAB ICA removing eye and muscle components; the components are not described).
+   The contributor skipped it. The repository added it (SSL-31, 2026-12-03): the same automatic
+   step as the authors' ESI-GAL reproduction (eegtraj.prior.esi_gal_sensor.ica_remove_artifacts,
+   symmetric FastICA, 3-6 EOG / EMG-like components removed per recording), run after the average
+   reference and before downsampling, in the paper's order. Algorithm and component choice are
+   # not stated in paper. PROTOCOL["preprocess"]["ica"] = "skipped" restores the contributor version.
 3. The paper writes the FB1 filter as a "zero-phased 4th order Hamming-windowed FIR". Order 4 (5 taps) cannot
    isolate 0.5-3 Hz at 100 Hz, but that is what is written, so it is the default.
    If r on the real data is far below the paper, change PROTOCOL["preprocess"]["fb1_fir_order"] first.
@@ -40,6 +44,8 @@ from numpy.lib.stride_tricks import sliding_window_view
 from scipy.signal import fftconvolve, filtfilt, firwin, resample_poly
 from torch import nn
 
+from eegtraj.prior.esi_gal_sensor import ica_remove_artifacts
+
 # --------------------------------------------------------------------------------------
 # Config. Every tunable number is here.
 # --------------------------------------------------------------------------------------
@@ -56,7 +62,7 @@ PROTOCOL: dict = {
         "bandpass_hz": (0.1, 40.0),            # FIR, Sec. 2.2
         "bandpass_fir_window": "hamming",      # not stated in paper
         "bandpass_transition_hz": 0.1,         # not stated in paper (EEGLAB default width for a 0.1 Hz edge)
-        "ica": "skipped",                      # paper: EEGLAB ICA; see module docstring, item 2
+        "ica": "fastica_auto",                 # paper: EEGLAB ICA; "fastica_auto" | "skipped", module docstring item 2 (SSL-31)
         "out_fs_hz": 100.0,                    # Sec. 2.2
         "fb1_hz": (0.5, 3.0),                  # FB1 delta, Sec. 3.1 (used for Table 5)
         "fb1_fir_order": 4,                    # as written in paper, see module docstring, item 3
@@ -120,7 +126,7 @@ def _fir_zero_phase(x: np.ndarray, h: np.ndarray) -> np.ndarray:
 def preprocess(eeg: np.ndarray, fs_hz: float, ch_names: list[str]) -> tuple[np.ndarray, float, list[str]]:
     """EEG preprocessing as in paper Sec. 2.2 and 3.1.
 
-    Order: FIR band-pass 0.1-40 Hz -> average reference (32 channels) -> resample to 100 Hz ->
+    Order: FIR band-pass 0.1-40 Hz -> average reference (32 channels) -> ICA -> resample to 100 Hz ->
     select 21 channels -> FB1 filter 0.5-3 Hz (zero-phase) -> per-channel z-score.
     Uses only this subject's EEG; no statistics from other subjects.
 
@@ -142,6 +148,11 @@ def preprocess(eeg: np.ndarray, fs_hz: float, ch_names: list[str]) -> tuple[np.n
     x = np.stack([_fir_zero_phase(c, h) for c in x]).astype(np.float32)
 
     x = x - x.mean(axis=0, keepdims=True)  # average reference over all 32 scalp channels
+
+    if p["ica"] == "fastica_auto":  # eye / muscle components, this recording only (docstring item 2)
+        x = ica_remove_artifacts(x, fs_hz, ch_names)[0].astype(np.float32)
+    elif p["ica"] != "skipped":
+        raise ValueError(f"unknown ica option {p['ica']!r}")
 
     out_fs = float(p["out_fs_hz"])
     ratio = Fraction(out_fs / fs_hz).limit_denominator(1000)

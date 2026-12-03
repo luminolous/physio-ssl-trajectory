@@ -42,6 +42,14 @@ def test_jain_kumar_shapes_alignment_and_split():
     assert X.shape[1:] == (35, 21) and y.shape == (len(X), 3) and set(np.unique(tid)) == set(range(6))
     t0 = int(round(rec.trials[0]["onset"] / 5))
     assert np.array_equal(X[0], eeg_pp[:, t0 - 35 + 1:t0 + 1].T)  # lag 0: window ends at the target sample
+    assert jk.PROTOCOL["preprocess"]["ica"] == "fastica_auto"  # SSL-31
+    jk_cfg = jk.PROTOCOL["preprocess"]
+    jk_cfg["ica"] = "skipped"
+    try:
+        no_ica, _, _ = jk.preprocess(rec.eeg, 500.0, rec.ch_names)
+    finally:
+        jk_cfg["ica"] = "fastica_auto"
+    assert no_ica.shape == eeg_pp.shape and not np.allclose(no_ica, eeg_pp)  # ICA changes the frontal channels
     m_tr, m_va = jk.split_trials(tid, seed=0)
     assert not np.any(m_tr & m_va) and len(np.unique(tid[m_va])) == 5  # min(30, n_trials - 1)
 
@@ -70,6 +78,8 @@ def test_esi_window_ends_before_lag_and_ica_removes_blink():
     corrupted[:, t0 - L:] = 1e6
     X2, _, _ = eg.make_samples(corrupted, fs, rec.kin, rec.trials)
     assert np.array_equal(X[0], X2[0])  # nothing at or after t - lag
+    assert np.allclose(eeg_pp.mean(axis=1), 0, atol=1e-4) and np.allclose(eeg_pp.std(axis=1), 1, atol=1e-3)  # Eq. 2
+    assert eg.PROTOCOL["lags_ms"] == [50] and not vars(eg.Normalizer().fit(X))  # SSL-31
     rng = np.random.default_rng(0)
     x = rng.normal(size=(32, 8000))
     blink = np.zeros(8000)
