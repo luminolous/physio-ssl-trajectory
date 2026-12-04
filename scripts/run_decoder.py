@@ -53,6 +53,9 @@ def main() -> None:
     parser.add_argument("--name", help="run name (output folder)")
     parser.add_argument("--folds", choices=["loso", "screening"], help="screening: test P3 / P6 (tuning only)")
     parser.add_argument("--loss", default="", help="loss weight overrides, e.g. aux=0.1,delta=0.01")
+    parser.add_argument("--label-fraction", type=float,
+                        help="Experiment 4: fraction of each training subject's lifts with labels (0-1], nested and "
+                             "stratified by weight condition (eegtraj.data.label_fraction)")
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                         help="override an existing config key, dotted path, YAML value (e.g. model.phase_prior=false); "
                              "repeatable; used for the Experiment 3 ablation rows")
@@ -94,10 +97,14 @@ def main() -> None:
         if last not in node:
             raise SystemExit(f"unknown config key {path!r}")
         node[last] = yaml.safe_load(value)
+    if args.label_fraction is not None:
+        cfg["label_fraction"] = args.label_fraction
     cfg["smoke_run"] = args.smoke
     branches = next(k for k, v in BRANCHES.items() if v == (m["neural"], m["ocular"]))
     folder = f"{cfg['name']}__{m['head']}_{branches}_{m['setting']}_{encoder_label(m)}"
     tag = f"seed{cfg['seed']}"
+    if float(cfg.get("label_fraction", 1.0)) < 1.0:
+        tag += f"_frac{round(100 * float(cfg['label_fraction'])):03d}"
     if args.sweep:
         tag += "_" + "_".join(f"{k}{v:g}" for k, v in cfg["loss"].items())
     if cfg.get("folds", "loso") != "loso":

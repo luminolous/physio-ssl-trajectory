@@ -41,6 +41,7 @@ import yaml
 from eegtraj.baselines.base import FitContext
 from eegtraj.baselines.scoring import fit_cue_template, subject_scores
 from eegtraj.data.decoder_labels import training_aux_classes
+from eegtraj.data.label_fraction import SUBSET_SEED, label_subset, label_view
 from eegtraj.data.lift_streams import (STREAM_START_BEFORE_LED_S, LiftStream, SubjectStreams, aux_patch_targets,
                                       build_subject_streams, full_stream_lift)
 from eegtraj.data.splits import Fold, load_split_config, make_folds
@@ -358,6 +359,11 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
     if m["setting"] not in ("frozen", "finetune"):
         raise ValueError("setting must be frozen or finetune")
     enc_cfg = m["encoder"] if m["neural"] else {"source": "none"}
+    fraction = float(cfg.get("label_fraction", 1.0))  # Experiment 4 (eegtraj.data.label_fraction)
+    subset_seed = int(cfg.get("label_subset_seed", SUBSET_SEED))
+    if fraction < 1.0:
+        logger.info("label fraction %.2f (subset seed %d): training subjects' labelled lifts and every label-derived "
+                    "fold reference use the subset; validation and test subjects keep all lifts", fraction, subset_seed)
     logger.info("model %s: head %s, neural %s, ocular %s, setting %s, encoder %s, decoder seed %d, device %s",
                 cfg["name"], m["head"], m["neural"], m["ocular"], m["setting"], enc_cfg, seed, device)
 
@@ -372,6 +378,16 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
             streams[subject] = build_subject_streams(cfg["cache_dir"], subject, keep_trial=keep)
         return streams[subject]
 
+    label_keep: dict[str, np.ndarray] = {}  # subject -> kept trial rows at this fraction (fold-independent)
+
+    def labelled(s: str):
+        """Samples a training subject contributes to label-derived fits, and its kept-row mask."""
+        if fraction >= 1.0:
+            return streams[s].samples, None
+        if s not in label_keep:
+            label_keep[s] = label_subset(streams[s].samples.trials, s, fraction, subset_seed)
+        return label_view(streams[s].samples, label_keep[s]), label_keep[s]
+
     token_cache: dict = {}
     fold_rows, per_subject, floors, head_floors, saved, occlusion = [], {}, {}, {}, {}, {}
     full_stream_check: dict[str, float] = {}
@@ -384,15 +400,17 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
         names = sorted(set(fold.train_subjects) | set(fold.val_subjects) | set(fold.test_subjects),
                        key=lambda s: int(s[1:]))
         subj = {s: get(s) for s in names}
-        train_samples = [subj[s].samples for s in fold.train_subjects]
+        lab = {s: labelled(s) if s in fold.train_subjects else (subj[s].samples, None) for s in names}
+        train_samples = [lab[s][0] for s in fold.train_subjects]
         masks_all = {s: np.ones(subj[s].samples.sample_idx.size, bool) for s in names}
         ctx = FitContext(eeg_norm={}, target_norm=None, history=1, lag_step=1, seed=seed,
-                         train_masks={s: masks_all[s] for s in fold.train_subjects}, val_masks={}, logger=logger)
+                         train_masks={s: np.ones(lab[s][0].sample_idx.size, bool) for s in fold.train_subjects},
+                         val_masks={}, logger=logger)
         template = fit_cue_template(train_samples, ctx)
-        tmpl = fold_templates([subj[s].samples for s in names], fold, conditions=tuple(cfg["templates"]["conditions"]),
+        tmpl = fold_templates([lab[s][0] for s in names], fold, conditions=tuple(cfg["templates"]["conditions"]),
                               n_grid=int(cfg["templates"]["n_grid"]), pooled=bool(cfg["templates"].get("pooled", False)))
         tau0, s0 = cue_phase_params(train_samples)
-        prior = fit_phase_prior([subj[s].samples for s in names], fold.train_subjects, tmpl.fractions)
+        prior = fit_phase_prior([lab[s][0] for s in names], fold.train_subjects, tmpl.fractions)
         prior_dict = {"t0": prior.t0, "dt": prior.dt, "mu": prior.mu, "sd": prior.sd} if m.get("phase_prior", True) else None
         cue = {}
         for s in names:
@@ -425,7 +443,8 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
             tokens = {k: v for s in names for k, v in token_cache[s].items()}
         n_params = {"total": sum(q.numel() for q in probe_model.parameters()), "trainable": n_parameters(probe_model)}
         del probe_model
-        train = [l for s in fold.train_subjects for l in subj[s].lifts]
+        train = [l for s in fold.train_subjects for l in subj[s].lifts
+                 if lab[s][1] is None or lab[s][1][l.trial_row]]
         val = [l for s in fold.val_subjects for l in subj[s].lifts]
         logger.info("fold %s: train %s (%d lifts), val %s (%d lifts), test %s; tau0 %.2f s, s0 %.2f s; params %s",
                     fold.name, fold.train_subjects, len(train), fold.val_subjects, len(val), fold.test_subjects, tau0,
@@ -471,7 +490,7 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
                         scores["residual_r_specific"], floor["r"], head_floors[s]["r"], time.time() - t_pred)
         fold_rows.append({"fold": fold.name, "train_subjects": list(fold.train_subjects),
                           "val_subjects": list(fold.val_subjects), "test_subjects": list(fold.test_subjects),
-                          "tau0_s": tau0, "s0_s": s0,
+                          "tau0_s": tau0, "s0_s": s0, "train_lifts": len(train),
                           "phase_prior": {"t0": prior.t0, "dt": prior.dt, "mu": prior.mu.tolist(), "sd": prior.sd.tolist()}, "template_counts": {str(k): v for k, v in tmpl.counts.items()},
                           "encoder": enc_info, "parameters": n_params, **report, "inner_val": inner,
                           "test": {s: per_subject[s] for s in fold.test_subjects},
@@ -494,6 +513,8 @@ def run(cfg: dict[str, Any], run_dir: Path) -> dict[str, Any]:
 
     metrics = {"name": cfg["name"], "folds": cfg.get("folds", "loso"), "model": m, "encoder": enc_cfg, "decoder_seed": seed, "smoke": smoke,
                "loss_weights": cfg["loss"], "train": cfg["train"],
+               "label_fraction": fraction, "label_subset_seed": subset_seed,
+               "label_subset_rows": {s: np.flatnonzero(k).tolist() for s, k in sorted(label_keep.items())},
                "eeg_normalization_note": "transductive: each subject's own label-free EEG statistics (D9)",
                "stream_start": "LED-on - 1.5 s (SSL-17)", "aggregate": agg(per_subject),
                "aggregate_floor_template_cue": agg(floors), "per_subject": per_subject,
