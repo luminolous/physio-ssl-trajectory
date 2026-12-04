@@ -1,0 +1,32 @@
+2026-12-04 17:32:02 INFO    eegtraj.utils.run: Run directory: output\proposed-model\decoder\exp4__proposed_hybrid_finetune_lejepa_guided\20261204-173201_seed1_frac005_smoke
+2026-12-04 17:32:02 INFO    eegtraj.models.decoder_runner: label fraction 0.05 (subset seed 0): training subjects' labelled lifts and every label-derived fold reference use the subset; validation and test subjects keep all lifts
+2026-12-04 17:32:02 INFO    eegtraj.models.decoder_runner: model exp4: head proposed, neural True, ocular True, setting finetune, encoder {'source': 'checkpoint', 'checkpoint': 'output/proposed-model/pretrain/lejepa_guided/20261115-123041/checkpoints/encoder_final.pt', 'architecture_config': 'configs/pretrain/encoder.yaml', 'random_seed': 0}, decoder seed 1, device cuda
+2026-12-04 17:32:08 INFO    eegtraj.models.decoder_runner: template_cue: 973 bins from -0.43 to 9.29 s after ev_LEDOn, 71837 training samples
+2026-12-04 17:32:09 INFO    eegtraj.models.decoder_runner: fold loso_P1: train ('P2', 'P5', 'P8', 'P9', 'P10', 'P11', 'P12') (5 lifts), val ('P4', 'P7') (40 lifts), test ('P1',); tau0 0.41 s, s0 5.91 s; params {'total': 584995, 'trainable': 584995}
+2026-12-04 17:32:16 INFO    eegtraj.models.decoder_runner: lr 0.001 epoch 1: train loss 3.6733 nll 3.5024 aux 1.7069 | val MSE 16.348 cm^2 (2.4 s)
+2026-12-04 17:32:16 INFO    eegtraj.models.decoder_runner: lr 0.001 epoch 2: train loss 3.1968 nll 3.0864 aux 1.1020 | val MSE 15.870 cm^2 (0.2 s)
+2026-12-04 17:32:16 INFO    eegtraj.models.decoder_runner: lr 0.0003 epoch 1: train loss 3.6733 nll 3.5024 aux 1.7069 | val MSE 16.821 cm^2 (0.2 s)
+2026-12-04 17:32:17 INFO    eegtraj.models.decoder_runner: lr 0.0003 epoch 2: train loss 3.5153 nll 3.3652 aux 1.4995 | val MSE 16.577 cm^2 (0.2 s)
+2026-12-04 17:32:17 INFO    eegtraj.models.decoder_runner: selected lr 0.001 (val MSE 15.870) from {0.001: 15.87, 0.0003: 16.577}
+2026-12-04 17:32:19 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1: full-stream predictions 16005 samples, max |diff| at scored samples 1.53e-05
+2026-12-04 17:32:20 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1 occlude prefrontal (Fp1,Fp2): r 0.696 (drop -0.0002), matched 0.0013 (drop -0.0001), rrs 0.0548 (drop -0.0001)
+2026-12-04 17:32:20 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1 occlude frontal (Fp1,Fp2,F7,F3,Fz,F4,F8): r 0.697 (drop -0.0005), matched 0.0054 (drop -0.0042), rrs 0.0576 (drop -0.0029)
+2026-12-04 17:32:21 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1 occlude occipital (O1,Oz,O2,PO9,PO10): r 0.695 (drop 0.0007), matched 0.0013 (drop -0.0001), rrs 0.0535 (drop 0.0012)
+2026-12-04 17:32:21 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1 occlude contralateral (C3,FC5,FC1,CP5,CP1,Cz): r 0.698 (drop -0.0017), matched 0.0004 (drop 0.0008), rrs 0.0603 (drop -0.0056)
+2026-12-04 17:32:22 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1 occlude ipsilateral (C4,FC6,FC2,CP6,CP2,Cz): r 0.695 (drop 0.0006), matched 0.0037 (drop -0.0025), rrs 0.0570 (drop -0.0023)
+2026-12-04 17:32:22 INFO    eegtraj.models.decoder_runner: fold loso_P1 test P1: r 0.696 (x 0.746 y 0.760 z 0.582) R2 0.176 NRMSE 0.298 matched 0.0012 rrs 0.0547 | template_cue r 0.787 | head floor cue_phi r 0.789 (3.8 s)
+2026-12-04 17:32:22 INFO    eegtraj.models.decoder_runner: template_cue: 836 bins from -0.25 to 8.10 s after ev_LEDOn, 68694 training samples
+2026-12-04 17:32:22 INFO    eegtraj.models.decoder_runner: fold loso_P2: train ('P1', 'P4', 'P5', 'P8', 'P10', 'P11', 'P12') (5 lifts), val ('P7', 'P9') (40 lifts), test ('P2',); tau0 0.37 s, s0 5.51 s; params {'total': 584995, 'trainable': 584995}
+2026-12-04 17:32:23 INFO    eegtraj.models.decoder_runner: lr 0.001 epoch 1: train loss 2.8152 nll 2.6477 aux 1.6733 | val MSE 17.494 cm^2 (0.4 s)
+2026-12-04 17:32:23 INFO    eegtraj.models.decoder_runner: lr 0.001 epoch 2: train loss 2.5881 nll 2.4864 aux 1.0152 | val MSE 16.439 cm^2 (0.2 s)
+2026-12-04 17:32:23 INFO    eegtraj.models.decoder_runner: lr 0.0003 epoch 1: train loss 2.8152 nll 2.6477 aux 1.6733 | val MSE 18.635 cm^2 (0.2 s)
+2026-12-04 17:32:23 INFO    eegtraj.models.decoder_runner: lr 0.0003 epoch 2: train loss 2.7321 nll 2.5882 aux 1.4371 | val MSE 18.124 cm^2 (0.2 s)
+2026-12-04 17:32:23 INFO    eegtraj.models.decoder_runner: selected lr 0.001 (val MSE 16.439) from {0.001: 16.439, 0.0003: 18.124}
+2026-12-04 17:32:26 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2: full-stream predictions 21294 samples, max |diff| at scored samples 0.00e+00
+2026-12-04 17:32:26 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2 occlude prefrontal (Fp1,Fp2): r 0.115 (drop -0.0013), matched -0.0031 (drop 0.0002), rrs -0.0140 (drop 0.0004)
+2026-12-04 17:32:27 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2 occlude frontal (Fp1,Fp2,F7,F3,Fz,F4,F8): r 0.121 (drop -0.0070), matched -0.0025 (drop -0.0005), rrs -0.0133 (drop -0.0003)
+2026-12-04 17:32:28 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2 occlude occipital (O1,Oz,O2,PO9,PO10): r 0.125 (drop -0.0118), matched -0.0016 (drop -0.0014), rrs -0.0124 (drop -0.0012)
+2026-12-04 17:32:28 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2 occlude contralateral (C3,FC5,FC1,CP5,CP1,Cz): r 0.121 (drop -0.0075), matched -0.0012 (drop -0.0018), rrs -0.0115 (drop -0.0021)
+2026-12-04 17:32:29 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2 occlude ipsilateral (C4,FC6,FC2,CP6,CP2,Cz): r 0.125 (drop -0.0116), matched -0.0005 (drop -0.0025), rrs -0.0109 (drop -0.0027)
+2026-12-04 17:32:29 INFO    eegtraj.models.decoder_runner: fold loso_P2 test P2: r 0.114 (x 0.208 y 0.208 z -0.075) R2 -0.314 NRMSE 0.365 matched -0.0030 rrs -0.0136 | template_cue r 0.021 | head floor cue_phi r -0.020 (4.5 s)
+2026-12-04 17:32:29 INFO    eegtraj.models.decoder_runner: aggregate over 2 test subjects: r 0.405, R2 -0.069, NRMSE 0.331, matched -0.0009, rrs 0.0205 | template_cue r 0.404 | head floor cue_phi r 0.384

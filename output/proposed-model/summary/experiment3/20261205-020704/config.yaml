@@ -1,0 +1,19 @@
+script: summarize_experiment3
+measure_efficiency: false
+dtw_downsample: 5
+runs:
+- output/proposed-model/decoder/exp3__direct_hybrid_finetune_lejepa_guided/20261203-170559_seed1
+- output/proposed-model/decoder/exp3__direct_hybrid_finetune_lejepa_guided/20261203-180201_seed2
+- output/proposed-model/decoder/exp3__direct_hybrid_finetune_lejepa_guided/20261203-190154_seed3
+- output/proposed-model/decoder/exp3__residual_hybrid_finetune_lejepa_guided/20261203-200139_seed1
+- output/proposed-model/decoder/exp3__residual_hybrid_finetune_lejepa_guided/20261203-205128_seed2
+- output/proposed-model/decoder/exp3__residual_hybrid_finetune_lejepa_guided/20261203-214359_seed3
+- output/proposed-model/decoder/exp3__global_warp_hybrid_finetune_lejepa_guided/20261203-223647_seed1
+- output/proposed-model/decoder/exp3__global_warp_hybrid_finetune_lejepa_guided/20261203-233018_seed2
+- output/proposed-model/decoder/exp3__global_warp_hybrid_finetune_lejepa_guided/20261204-002908_seed3
+- output/proposed-model/decoder/exp3__proposed_hybrid_finetune_lejepa_guided/20261204-013130_seed1
+- output/proposed-model/decoder/exp3__proposed_hybrid_finetune_lejepa_guided/20261204-022506_seed2
+- output/proposed-model/decoder/exp3__proposed_hybrid_finetune_lejepa_guided/20261204-032342_seed3
+- output/proposed-model/decoder/exp3-abl-nophase__proposed_hybrid_finetune_lejepa_guided/20261204-230653_seed1
+- output/proposed-model/decoder/exp3-abl-noaux__proposed_hybrid_finetune_lejepa_guided/20261205-001207_seed1
+- output/proposed-model/decoder/exp3-abl-single__proposed_hybrid_finetune_lejepa_guided/20261205-010737_seed1
