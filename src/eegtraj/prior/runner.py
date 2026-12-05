@@ -274,6 +274,7 @@ def run(cfg: dict[str, Any], run_dir: Path,
     results: dict = {}  # group -> model -> subject -> {"paper": ..., "repo": ...}
     floors: dict = {}   # group -> subject -> template_cue scores
     selection: dict = {}
+    training: dict = {}  # group -> model -> fold -> per variant: epochs, best epoch, validation MSE per epoch
     for group, kws in variants.items():
         # fold -> model -> per variant: val (y, pred) and test pred; test truth from the first variant
         store: dict = {f.name: {m: [] for m in fitters} for f in folds}
@@ -314,6 +315,13 @@ def run(cfg: dict[str, Any], run_dir: Path,
                                                    "test": _predict(mod, model, X_te, config), "kw": kw})
                     logger.info("%s %s %s %s: fitted in %.0f s (train %d, val %d, test %d samples)", group, kw or "",
                                 fold.name, name, time.time() - t1, len(X_tr), len(X_va), len(X_te))
+                    hist = getattr(model, "training_history", None)  # neural fits only
+                    if hist is not None:
+                        training.setdefault(group, {}).setdefault(name, {}).setdefault(fold.name, []).append(
+                            {"kw": kw, **hist})
+                        logger.info("%s %s %s %s: %d epochs, best epoch %d (val MSE %.5f), stopped by %s", group,
+                                    kw or "", fold.name, name, hist["epochs"], hist["best_epoch"],
+                                    hist["best_val_mse"], hist["stopped_by"])
                 del X_tr, X_va, X_te, model
             del samples
 
@@ -363,7 +371,7 @@ def run(cfg: dict[str, Any], run_dir: Path,
     metrics = {"paper": cfg["paper"], "module": entry.module, "folds": cfg["folds"], "smoke": smoke, "seed": seed,
                "fold_subjects": {f.name: {"train": list(f.train_subjects), "test": list(f.test_subjects)} for f in folds},
                "fit_config": config, "train_stride": stride, "axis_variants": cfg.get("axis_variants"),
-               "per_subject": results, "template_cue": floors, "selection": selection,
+               "per_subject": results, "template_cue": floors, "selection": selection, "training": training,
                "aggregate": aggregate,
                "notes": ["paper scores use the module's own r definition; repo scores follow protocol D7 per trial",
                          "template_cue: training-subject mean target per bin of time since LED-on on the module's samples",

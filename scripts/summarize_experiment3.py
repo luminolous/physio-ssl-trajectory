@@ -242,7 +242,7 @@ def prior_work() -> pd.DataFrame:
     rows = []
     for mfile in sorted(PRIOR.glob("*/*/metrics.json")):
         m = json.loads(mfile.read_text(encoding="utf-8"))
-        if m.get("smoke"):
+        if m.get("smoke") or len(m["fold_subjects"]) < 10:  # smoke and partial (--subjects) check runs
             continue
         for group, by_model in m["aggregate"].items():
             for name, a in by_model.items():

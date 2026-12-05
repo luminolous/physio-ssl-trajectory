@@ -1,0 +1,68 @@
+2026-12-05 16:23:37 INFO    eegtraj.utils.run: Run directory: output\proposed-model\prior\jain_kumar_2023\20261205-162337
+2026-12-05 16:23:39 INFO    eegtraj.prior.runner: paper jain_kumar_2023 (eegtraj.prior.jain_kumar_2023), 12 folds, seed 1, smoke False
+2026-12-05 16:23:39 INFO    eegtraj.prior.runner: fit/predict config overrides: {}
+2026-12-05 16:25:17 INFO    eegtraj.prior.runner: P1: 9 series, 294 lifts preprocessed in 98 s
+2026-12-05 16:26:33 INFO    eegtraj.prior.runner: P2: 9 series, 294 lifts preprocessed in 77 s
+2026-12-05 16:27:34 INFO    eegtraj.prior.runner: P3: 9 series, 294 lifts preprocessed in 61 s
+2026-12-05 16:28:45 INFO    eegtraj.prior.runner: P4: 9 series, 294 lifts preprocessed in 71 s
+2026-12-05 16:29:49 INFO    eegtraj.prior.runner: P5: 9 series, 294 lifts preprocessed in 64 s
+2026-12-05 16:31:57 INFO    eegtraj.prior.runner: P6: 9 series, 294 lifts preprocessed in 128 s
+2026-12-05 16:33:01 INFO    eegtraj.prior.runner: P7: 9 series, 294 lifts preprocessed in 64 s
+2026-12-05 16:33:51 INFO    eegtraj.prior.runner: P8: 9 series, 294 lifts preprocessed in 50 s
+2026-12-05 16:35:10 INFO    eegtraj.prior.runner: P9: 9 series, 294 lifts preprocessed in 79 s
+2026-12-05 16:36:11 INFO    eegtraj.prior.runner: P10: 9 series, 294 lifts preprocessed in 60 s
+2026-12-05 16:37:56 INFO    eegtraj.prior.runner: P11: 9 series, 294 lifts preprocessed in 105 s
+2026-12-05 16:39:41 INFO    eegtraj.prior.runner: P12: 9 series, 294 lifts preprocessed in 105 s
+2026-12-05 16:39:41 INFO    eegtraj.prior.runner: variants {'main': [{}]}, axis choice validation / single, train_stride 1
+2026-12-05 16:39:59 INFO    eegtraj.prior.runner: main variant default: samples built in 18 s (last subject X (195606, 35, 21))
+2026-12-05 16:45:39 INFO    eegtraj.prior.runner: main  loso_P1 cnn_lstm: fitted in 321 s (train 1708654, val 193328, test 141154 samples)
+2026-12-05 16:46:22 INFO    eegtraj.prior.runner: main  loso_P1 mlr: fitted in 43 s (train 1708654, val 193328, test 141154 samples)
+2026-12-05 16:51:40 INFO    eegtraj.prior.runner: main  loso_P2 cnn_lstm: fitted in 302 s (train 1661298, val 188098, test 193740 samples)
+2026-12-05 16:52:26 INFO    eegtraj.prior.runner: main  loso_P2 mlr: fitted in 46 s (train 1661298, val 188098, test 193740 samples)
+2026-12-05 16:57:55 INFO    eegtraj.prior.runner: main  loso_P3 cnn_lstm: fitted in 312 s (train 1709879, val 194873, test 138384 samples)
+2026-12-05 16:58:51 INFO    eegtraj.prior.runner: main  loso_P3 mlr: fitted in 57 s (train 1709879, val 194873, test 138384 samples)
+2026-12-05 17:04:18 INFO    eegtraj.prior.runner: main  loso_P4 cnn_lstm: fitted in 309 s (train 1695360, val 193147, test 154629 samples)
+2026-12-05 17:04:55 INFO    eegtraj.prior.runner: main  loso_P4 mlr: fitted in 37 s (train 1695360, val 193147, test 154629 samples)
+2026-12-05 17:10:22 INFO    eegtraj.prior.runner: main  loso_P5 cnn_lstm: fitted in 311 s (train 1682428, val 192162, test 168546 samples)
+2026-12-05 17:11:04 INFO    eegtraj.prior.runner: main  loso_P5 mlr: fitted in 42 s (train 1682428, val 192162, test 168546 samples)
+2026-12-05 17:17:19 INFO    eegtraj.prior.runner: main  loso_P6 cnn_lstm: fitted in 358 s (train 1677020, val 191828, test 174288 samples)
+2026-12-05 17:18:09 INFO    eegtraj.prior.runner: main  loso_P6 mlr: fitted in 50 s (train 1677020, val 191828, test 174288 samples)
+2026-12-05 17:23:42 INFO    eegtraj.prior.runner: main  loso_P7 cnn_lstm: fitted in 316 s (train 1653612, val 189442, test 200082 samples)
+2026-12-05 17:24:36 INFO    eegtraj.prior.runner: main  loso_P7 mlr: fitted in 54 s (train 1653612, val 189442, test 200082 samples)
+2026-12-05 17:30:04 INFO    eegtraj.prior.runner: main  loso_P8 cnn_lstm: fitted in 312 s (train 1699156, val 194894, test 149086 samples)
+2026-12-05 17:30:46 INFO    eegtraj.prior.runner: main  loso_P8 mlr: fitted in 42 s (train 1699156, val 194894, test 149086 samples)
+2026-12-05 17:36:13 INFO    eegtraj.prior.runner: main  loso_P9 cnn_lstm: fitted in 311 s (train 1680871, val 193207, test 169058 samples)
+2026-12-05 17:36:56 INFO    eegtraj.prior.runner: main  loso_P9 mlr: fitted in 43 s (train 1680871, val 193207, test 169058 samples)
+2026-12-05 17:42:19 INFO    eegtraj.prior.runner: main  loso_P10 cnn_lstm: fitted in 307 s (train 1675472, val 192925, test 174739 samples)
+2026-12-05 17:42:58 INFO    eegtraj.prior.runner: main  loso_P10 mlr: fitted in 39 s (train 1675472, val 192925, test 174739 samples)
+2026-12-05 17:48:31 INFO    eegtraj.prior.runner: main  loso_P11 cnn_lstm: fitted in 312 s (train 1667527, val 191785, test 183824 samples)
+2026-12-05 17:49:08 INFO    eegtraj.prior.runner: main  loso_P11 mlr: fitted in 37 s (train 1667527, val 191785, test 183824 samples)
+2026-12-05 17:54:33 INFO    eegtraj.prior.runner: main  loso_P12 cnn_lstm: fitted in 308 s (train 1657050, val 190480, test 195606 samples)
+2026-12-05 17:55:22 INFO    eegtraj.prior.runner: main  loso_P12 mlr: fitted in 49 s (train 1657050, val 190480, test 195606 samples)
+2026-12-05 17:55:28 INFO    eegtraj.prior.runner: main cnn_lstm P1: paper r_mean 0.585 | per-trial r 0.591, matched 0.045, rrs 0.023 | template_cue paper r_mean 0.620, per-trial r 0.629
+2026-12-05 17:55:31 INFO    eegtraj.prior.runner: main mlr P1: paper r_mean 0.502 | per-trial r 0.517, matched 0.034, rrs 0.021 | template_cue paper r_mean 0.620, per-trial r 0.629
+2026-12-05 17:55:37 INFO    eegtraj.prior.runner: main cnn_lstm P2: paper r_mean 0.412 | per-trial r 0.431, matched 0.067, rrs 0.037 | template_cue paper r_mean 0.454, per-trial r 0.492
+2026-12-05 17:55:41 INFO    eegtraj.prior.runner: main mlr P2: paper r_mean 0.374 | per-trial r 0.380, matched 0.035, rrs -0.006 | template_cue paper r_mean 0.454, per-trial r 0.492
+2026-12-05 17:55:46 INFO    eegtraj.prior.runner: main cnn_lstm P3: paper r_mean 0.369 | per-trial r 0.404, matched 0.016, rrs 0.018 | template_cue paper r_mean 0.618, per-trial r 0.626
+2026-12-05 17:55:48 INFO    eegtraj.prior.runner: main mlr P3: paper r_mean 0.397 | per-trial r 0.423, matched 0.013, rrs 0.014 | template_cue paper r_mean 0.618, per-trial r 0.626
+2026-12-05 17:55:54 INFO    eegtraj.prior.runner: main cnn_lstm P4: paper r_mean 0.564 | per-trial r 0.583, matched 0.064, rrs 0.043 | template_cue paper r_mean 0.635, per-trial r 0.642
+2026-12-05 17:55:57 INFO    eegtraj.prior.runner: main mlr P4: paper r_mean 0.502 | per-trial r 0.518, matched 0.040, rrs 0.005 | template_cue paper r_mean 0.635, per-trial r 0.642
+2026-12-05 17:56:02 INFO    eegtraj.prior.runner: main cnn_lstm P5: paper r_mean 0.467 | per-trial r 0.479, matched 0.122, rrs 0.117 | template_cue paper r_mean 0.819, per-trial r 0.844
+2026-12-05 17:56:06 INFO    eegtraj.prior.runner: main mlr P5: paper r_mean 0.484 | per-trial r 0.482, matched 0.110, rrs 0.101 | template_cue paper r_mean 0.819, per-trial r 0.844
+2026-12-05 17:56:11 INFO    eegtraj.prior.runner: main cnn_lstm P6: paper r_mean 0.418 | per-trial r 0.439, matched 0.084, rrs 0.083 | template_cue paper r_mean 0.807, per-trial r 0.830
+2026-12-05 17:56:15 INFO    eegtraj.prior.runner: main mlr P6: paper r_mean 0.438 | per-trial r 0.445, matched 0.096, rrs 0.095 | template_cue paper r_mean 0.807, per-trial r 0.830
+2026-12-05 17:56:21 INFO    eegtraj.prior.runner: main cnn_lstm P7: paper r_mean 0.572 | per-trial r 0.603, matched 0.172, rrs 0.141 | template_cue paper r_mean 0.396, per-trial r 0.472
+2026-12-05 17:56:25 INFO    eegtraj.prior.runner: main mlr P7: paper r_mean 0.552 | per-trial r 0.572, matched 0.105, rrs 0.059 | template_cue paper r_mean 0.396, per-trial r 0.472
+2026-12-05 17:56:30 INFO    eegtraj.prior.runner: main cnn_lstm P8: paper r_mean 0.308 | per-trial r 0.336, matched 0.031, rrs 0.035 | template_cue paper r_mean 0.732, per-trial r 0.746
+2026-12-05 17:56:33 INFO    eegtraj.prior.runner: main mlr P8: paper r_mean 0.335 | per-trial r 0.340, matched 0.023, rrs 0.030 | template_cue paper r_mean 0.732, per-trial r 0.746
+2026-12-05 17:56:38 INFO    eegtraj.prior.runner: main cnn_lstm P9: paper r_mean 0.557 | per-trial r 0.572, matched 0.124, rrs 0.121 | template_cue paper r_mean 0.769, per-trial r 0.786
+2026-12-05 17:56:41 INFO    eegtraj.prior.runner: main mlr P9: paper r_mean 0.545 | per-trial r 0.563, matched 0.078, rrs 0.101 | template_cue paper r_mean 0.769, per-trial r 0.786
+2026-12-05 17:56:47 INFO    eegtraj.prior.runner: main cnn_lstm P10: paper r_mean 0.491 | per-trial r 0.505, matched 0.117, rrs 0.120 | template_cue paper r_mean 0.783, per-trial r 0.802
+2026-12-05 17:56:50 INFO    eegtraj.prior.runner: main mlr P10: paper r_mean 0.472 | per-trial r 0.475, matched 0.097, rrs 0.096 | template_cue paper r_mean 0.783, per-trial r 0.802
+2026-12-05 17:56:56 INFO    eegtraj.prior.runner: main cnn_lstm P11: paper r_mean 0.261 | per-trial r 0.296, matched 0.025, rrs -0.010 | template_cue paper r_mean 0.748, per-trial r 0.768
+2026-12-05 17:57:00 INFO    eegtraj.prior.runner: main mlr P11: paper r_mean 0.358 | per-trial r 0.361, matched 0.024, rrs -0.007 | template_cue paper r_mean 0.748, per-trial r 0.768
+2026-12-05 17:57:06 INFO    eegtraj.prior.runner: main cnn_lstm P12: paper r_mean 0.479 | per-trial r 0.497, matched 0.081, rrs 0.034 | template_cue paper r_mean 0.733, per-trial r 0.743
+2026-12-05 17:57:10 INFO    eegtraj.prior.runner: main mlr P12: paper r_mean 0.499 | per-trial r 0.505, matched 0.048, rrs 0.002 | template_cue paper r_mean 0.733, per-trial r 0.743
+2026-12-05 17:57:10 INFO    eegtraj.prior.runner: AGGREGATE main cnn_lstm: paper r_mean 0.457 +- 0.106 | per-trial r 0.478, matched 0.079, rrs 0.064 (n 12)
+2026-12-05 17:57:10 INFO    eegtraj.prior.runner: AGGREGATE main mlr: paper r_mean 0.455 +- 0.073 | per-trial r 0.465, matched 0.059, rrs 0.043 (n 12)
+2026-12-05 17:57:10 INFO    eegtraj.prior.runner: AGGREGATE main template_cue: paper r_mean 0.676 +- 0.137 | per-trial r 0.698, matched 0.000, rrs nan (n 12)

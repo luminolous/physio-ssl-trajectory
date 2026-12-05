@@ -460,6 +460,7 @@ def fit(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.n
     bs, n = t["batch_size"], Xt.shape[0]
 
     best, best_state, bad = float("inf"), None, 0
+    history: list[float] = []  # validation MSE per epoch
     for _ in range(t["max_epochs"]):
         model.train()
         perm = torch.randperm(n, generator=gen)
@@ -473,6 +474,7 @@ def fit(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.n
             opt.step()
             model.apply_max_norm()
         val = float(F.mse_loss(_batched_forward(model, Xv, dev, bs), yv))
+        history.append(val)
         if val < best:
             best, bad = val, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -482,6 +484,9 @@ def fit(X_train: np.ndarray, y_train: np.ndarray, X_val: np.ndarray, y_val: np.n
                 break
     if t["restore_best"] and best_state is not None:
         model.load_state_dict(best_state)
+    model.training_history = {"epochs": len(history), "best_epoch": int(np.argmin(history)) + 1,
+                              "best_val_mse": float(min(history)), "val_mse": history,
+                              "stopped_by": "patience" if bad >= t["patience"] else "max_epochs"}  # logged by the runner
     return model.cpu().eval()
 
 

@@ -1,0 +1,2 @@
+2026-12-05 16:19:20 INFO    eegtraj.utils.run: Run directory: output\proposed-model\summary\experiment3\20261205-161920
+2026-12-05 16:22:14 INFO    rescore_occlusion: template_cue: 1187 bins from -1.19 to 10.67 s after ev_LEDOn, 1335787 training samples

@@ -1,0 +1,25 @@
+2026-12-05 18:03:55 INFO    eegtraj.utils.run: Run directory: output\proposed-model\prior\jain_kumar_2023\20261205-180355_epochcheck
+2026-12-05 18:03:56 INFO    eegtraj.prior.runner: paper jain_kumar_2023 (eegtraj.prior.jain_kumar_2023), 1 folds, seed 1, smoke False
+2026-12-05 18:03:56 INFO    eegtraj.prior.runner: fit/predict config overrides: {}
+2026-12-05 18:07:05 INFO    eegtraj.prior.runner: P1: 9 series, 294 lifts preprocessed in 188 s
+2026-12-05 18:08:22 INFO    eegtraj.prior.runner: P2: 9 series, 294 lifts preprocessed in 78 s
+2026-12-05 18:09:26 INFO    eegtraj.prior.runner: P3: 9 series, 294 lifts preprocessed in 63 s
+2026-12-05 18:10:38 INFO    eegtraj.prior.runner: P4: 9 series, 294 lifts preprocessed in 72 s
+2026-12-05 18:11:39 INFO    eegtraj.prior.runner: P5: 9 series, 294 lifts preprocessed in 62 s
+2026-12-05 18:13:49 INFO    eegtraj.prior.runner: P6: 9 series, 294 lifts preprocessed in 130 s
+2026-12-05 18:14:54 INFO    eegtraj.prior.runner: P7: 9 series, 294 lifts preprocessed in 65 s
+2026-12-05 18:16:47 INFO    eegtraj.prior.runner: P8: 9 series, 294 lifts preprocessed in 113 s
+2026-12-05 18:19:37 INFO    eegtraj.prior.runner: P9: 9 series, 294 lifts preprocessed in 170 s
+2026-12-05 18:22:52 INFO    eegtraj.prior.runner: P10: 9 series, 294 lifts preprocessed in 194 s
+2026-12-05 18:24:37 INFO    eegtraj.prior.runner: P11: 9 series, 294 lifts preprocessed in 106 s
+2026-12-05 18:26:20 INFO    eegtraj.prior.runner: P12: 9 series, 294 lifts preprocessed in 103 s
+2026-12-05 18:26:20 INFO    eegtraj.prior.runner: variants {'main': [{}]}, axis choice validation / single, train_stride 1
+2026-12-05 18:26:38 INFO    eegtraj.prior.runner: main variant default: samples built in 18 s (last subject X (195606, 35, 21))
+2026-12-05 18:32:32 INFO    eegtraj.prior.runner: main  loso_P1 cnn_lstm: fitted in 336 s (train 1708654, val 193328, test 141154 samples)
+2026-12-05 18:32:32 INFO    eegtraj.prior.runner: main  loso_P1 cnn_lstm: 6 epochs, best epoch 1 (val MSE 0.03522), stopped by patience
+2026-12-05 18:33:21 INFO    eegtraj.prior.runner: main  loso_P1 mlr: fitted in 50 s (train 1708654, val 193328, test 141154 samples)
+2026-12-05 18:33:27 INFO    eegtraj.prior.runner: main cnn_lstm P1: paper r_mean 0.586 | per-trial r 0.595, matched 0.045, rrs 0.025 | template_cue paper r_mean 0.620, per-trial r 0.629
+2026-12-05 18:33:30 INFO    eegtraj.prior.runner: main mlr P1: paper r_mean 0.502 | per-trial r 0.517, matched 0.034, rrs 0.021 | template_cue paper r_mean 0.620, per-trial r 0.629
+2026-12-05 18:33:30 INFO    eegtraj.prior.runner: AGGREGATE main cnn_lstm: paper r_mean 0.586 +- nan | per-trial r 0.595, matched 0.045, rrs 0.025 (n 1)
+2026-12-05 18:33:30 INFO    eegtraj.prior.runner: AGGREGATE main mlr: paper r_mean 0.502 +- nan | per-trial r 0.517, matched 0.034, rrs 0.021 (n 1)
+2026-12-05 18:33:30 INFO    eegtraj.prior.runner: AGGREGATE main template_cue: paper r_mean 0.620 +- nan | per-trial r 0.629, matched 0.000, rrs nan (n 1)

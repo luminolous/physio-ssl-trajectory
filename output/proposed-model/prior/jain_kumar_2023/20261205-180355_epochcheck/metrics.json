@@ -1,0 +1,476 @@
+{
+  "paper": "jain_kumar_2023",
+  "module": "eegtraj.prior.jain_kumar_2023",
+  "folds": "loso_all",
+  "smoke": false,
+  "seed": 1,
+  "fold_subjects": {
+    "loso_P1": {
+      "train": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "test": [
+        "P1"
+      ]
+    }
+  },
+  "fit_config": {
+    "paper": "Jain & Kumar, BSPC 86 (2023) 105160 (arXiv 2209.01932)",
+    "setting": "inter-subject LOSO, 12 subjects, band FB1 (delta), window 350 ms, lag 0",
+    "channels": {
+      "names": [
+        "F3",
+        "Fz",
+        "F4",
+        "FC5",
+        "FC1",
+        "FC2",
+        "FC6",
+        "C3",
+        "Cz",
+        "C4",
+        "CP5",
+        "CP1",
+        "CP2",
+        "CP6",
+        "P7",
+        "P3",
+        "Pz",
+        "P4",
+        "O1",
+        "Oz",
+        "O2"
+      ],
+      "reref": "average of all 32 scalp channels, before channel selection"
+    },
+    "preprocess": {
+      "bandpass_hz": [
+        0.1,
+        40.0
+      ],
+      "bandpass_fir_window": "hamming",
+      "bandpass_transition_hz": 0.1,
+      "ica": "fastica_auto",
+      "out_fs_hz": 100.0,
+      "fb1_hz": [
+        0.5,
+        3.0
+      ],
+      "fb1_fir_order": 4,
+      "fb1_zero_phase": "filtfilt",
+      "zscore_per_channel": true
+    },
+    "kinematics": {
+      "raw_fs_hz": 500.0,
+      "lowpass_hz": 2.0,
+      "lowpass_numtaps": 1651,
+      "minmax_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "window": {
+      "length_ms": 350,
+      "lag_ms": 0
+    },
+    "samples": {
+      "start_key": "onset",
+      "end_key": "hand_stop",
+      "end_inclusive": true
+    },
+    "score": {
+      "mode": "pooled",
+      "r_mean": "mean of x, y, z"
+    },
+    "model": {
+      "conv1_filters": 256,
+      "conv1_kernel": 7,
+      "pool1": 5,
+      "dropout": 0.25,
+      "conv2_filters": 128,
+      "conv2_kernel": 5,
+      "pool2": 3,
+      "lstm_units": 128,
+      "dense_units": 128,
+      "n_outputs": 3,
+      "output_relu": true,
+      "bn_eps": 0.001,
+      "bn_momentum": 0.01
+    },
+    "training": {
+      "loss": "mse",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 256,
+      "max_epochs": 100,
+      "patience": 5,
+      "restore_best": true,
+      "predict_batch_size": 1024,
+      "device": "auto",
+      "val_trials_per_subject": 30
+    }
+  },
+  "train_stride": 1,
+  "axis_variants": null,
+  "per_subject": {
+    "main": {
+      "cnn_lstm": {
+        "P1": {
+          "paper": {
+            "r_x": 0.595814695101773,
+            "r_y": 0.6091733402994753,
+            "r_z": 0.5515600652990369,
+            "r_mean": 0.5855160335667617
+          },
+          "repo": {
+            "r": 0.5954909636697244,
+            "r2": 0.2879615444636862,
+            "nrmse": 0.2148861802737645,
+            "pooled_r": 0.5855160335667617,
+            "residual_r": 0.44683466876339456,
+            "residual_r_other_trial": 0.42194522578184107,
+            "residual_r_specific": 0.02488944298155349,
+            "residual_r_matched": 0.04488994148827147,
+            "r_x": 0.6092615493734057,
+            "r_y": 0.61098359473039,
+            "r_z": 0.5662277469053776
+          }
+        }
+      },
+      "mlr": {
+        "P1": {
+          "paper": {
+            "r_x": 0.4948953558502129,
+            "r_y": 0.4907992152094283,
+            "r_z": 0.5196954822236405,
+            "r_mean": 0.5017966844277605
+          },
+          "repo": {
+            "r": 0.5171859956670678,
+            "r2": 0.21393632263128906,
+            "nrmse": 0.22848174775426355,
+            "pooled_r": 0.5017966844277606,
+            "residual_r": 0.4202407808555167,
+            "residual_r_other_trial": 0.3988201761216414,
+            "residual_r_specific": 0.021420604733875304,
+            "residual_r_matched": 0.033559821451911886,
+            "r_x": 0.5152083272978202,
+            "r_y": 0.5031504782522457,
+            "r_z": 0.5331991814511376
+          }
+        }
+      }
+    }
+  },
+  "template_cue": {
+    "main": {
+      "P1": {
+        "paper": {
+          "r_x": 0.6581243888017756,
+          "r_y": 0.6685760224730978,
+          "r_z": 0.5321896361221727,
+          "r_mean": 0.6196300157990154
+        },
+        "repo": {
+          "r": 0.6292032255297944,
+          "r2": 0.2859950369580696,
+          "nrmse": 0.2182454650442687,
+          "pooled_r": 0.6196300157990153,
+          "residual_r": null,
+          "residual_r_other_trial": null,
+          "residual_r_specific": null,
+          "residual_r_matched": 0.0,
+          "r_x": 0.6687119630898468,
+          "r_y": 0.6756131061641785,
+          "r_z": 0.5432846073353578
+        }
+      }
+    }
+  },
+  "selection": {},
+  "training": {
+    "main": {
+      "cnn_lstm": {
+        "loso_P1": [
+          {
+            "kw": {},
+            "epochs": 6,
+            "best_epoch": 1,
+            "best_val_mse": 0.03521837294101715,
+            "val_mse": [
+              0.03521837294101715,
+              0.03694013133645058,
+              0.038385409861803055,
+              0.03999003767967224,
+              0.040904074907302856,
+              0.04173709452152252
+            ],
+            "stopped_by": "patience"
+          }
+        ]
+      }
+    }
+  },
+  "aggregate": {
+    "main": {
+      "cnn_lstm": {
+        "paper": {
+          "r_mean": {
+            "mean": 0.5855160335667617,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.595814695101773,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.6091733402994753,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5515600652990369,
+            "sd": null,
+            "n": 1
+          }
+        },
+        "repo": {
+          "nrmse": {
+            "mean": 0.2148861802737645,
+            "sd": null,
+            "n": 1
+          },
+          "pooled_r": {
+            "mean": 0.5855160335667617,
+            "sd": null,
+            "n": 1
+          },
+          "r": {
+            "mean": 0.5954909636697244,
+            "sd": null,
+            "n": 1
+          },
+          "r2": {
+            "mean": 0.2879615444636862,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.6092615493734057,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.61098359473039,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5662277469053776,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r": {
+            "mean": 0.44683466876339456,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_matched": {
+            "mean": 0.04488994148827147,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_other_trial": {
+            "mean": 0.42194522578184107,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_specific": {
+            "mean": 0.02488944298155349,
+            "sd": null,
+            "n": 1
+          }
+        }
+      },
+      "mlr": {
+        "paper": {
+          "r_mean": {
+            "mean": 0.5017966844277605,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.4948953558502129,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.4907992152094283,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5196954822236405,
+            "sd": null,
+            "n": 1
+          }
+        },
+        "repo": {
+          "nrmse": {
+            "mean": 0.22848174775426355,
+            "sd": null,
+            "n": 1
+          },
+          "pooled_r": {
+            "mean": 0.5017966844277606,
+            "sd": null,
+            "n": 1
+          },
+          "r": {
+            "mean": 0.5171859956670678,
+            "sd": null,
+            "n": 1
+          },
+          "r2": {
+            "mean": 0.21393632263128906,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.5152083272978202,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.5031504782522457,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5331991814511376,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r": {
+            "mean": 0.4202407808555167,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_matched": {
+            "mean": 0.033559821451911886,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_other_trial": {
+            "mean": 0.3988201761216414,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_specific": {
+            "mean": 0.021420604733875304,
+            "sd": null,
+            "n": 1
+          }
+        }
+      },
+      "template_cue": {
+        "paper": {
+          "r_mean": {
+            "mean": 0.6196300157990154,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.6581243888017756,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.6685760224730978,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5321896361221727,
+            "sd": null,
+            "n": 1
+          }
+        },
+        "repo": {
+          "nrmse": {
+            "mean": 0.2182454650442687,
+            "sd": null,
+            "n": 1
+          },
+          "pooled_r": {
+            "mean": 0.6196300157990153,
+            "sd": null,
+            "n": 1
+          },
+          "r": {
+            "mean": 0.6292032255297944,
+            "sd": null,
+            "n": 1
+          },
+          "r2": {
+            "mean": 0.2859950369580696,
+            "sd": null,
+            "n": 1
+          },
+          "r_x": {
+            "mean": 0.6687119630898468,
+            "sd": null,
+            "n": 1
+          },
+          "r_y": {
+            "mean": 0.6756131061641785,
+            "sd": null,
+            "n": 1
+          },
+          "r_z": {
+            "mean": 0.5432846073353578,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r": {
+            "mean": null,
+            "sd": null,
+            "n": 0
+          },
+          "residual_r_matched": {
+            "mean": 0.0,
+            "sd": null,
+            "n": 1
+          },
+          "residual_r_other_trial": {
+            "mean": null,
+            "sd": null,
+            "n": 0
+          },
+          "residual_r_specific": {
+            "mean": null,
+            "sd": null,
+            "n": 0
+          }
+        }
+      }
+    }
+  },
+  "notes": [
+    "paper scores use the module's own r definition; repo scores follow protocol D7 per trial",
+    "template_cue: training-subject mean target per bin of time since LED-on on the module's samples",
+    "preprocess and make_samples run per HS series (SSL-29); onset = kinematic onset (D2)"
+  ]
+}

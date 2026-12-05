@@ -67,6 +67,28 @@ def test_jain_kumar_fit_is_seeded_and_mlr_runs():
     assert jk.predict(lin, X[:10]).shape == (10, 3)
 
 
+def test_neural_fits_record_epoch_history():
+    """Jain and ESI fits record epochs, best epoch and validation MSE per epoch (logged by the runner)."""
+    rec = fake_series(1, n_trials=4)
+    eeg_pp, fs, _ = jk.preprocess(rec.eeg, 500.0, rec.ch_names)
+    X, y, _ = jk.make_samples(eeg_pp, fs, rec.kin, rec.trials)
+    cfg = copy.deepcopy(jk.PROTOCOL)
+    cfg["training"].update(max_epochs=3, patience=100, device="cpu")
+    h = jk.fit(X[:400], y[:400], X[400:500], y[400:500], cfg, seed=3).training_history
+    assert h["epochs"] == 3 and len(h["val_mse"]) == 3 and h["stopped_by"] == "max_epochs"
+    assert h["best_val_mse"] == min(h["val_mse"]) and h["val_mse"][h["best_epoch"] - 1] == h["best_val_mse"]
+    cfg["training"].update(max_epochs=50, patience=1)
+    h = jk.fit(X[:400], y[:400], X[400:500], y[400:500], cfg, seed=3).training_history
+    assert h["stopped_by"] == "max_epochs" or h["epochs"] == h["best_epoch"] + 1  # patience 1: one epoch after the best
+    ecfg = copy.deepcopy(eg.PROTOCOL)
+    ecfg["training"].update(max_epochs=2, patience=100, device="cpu")
+    rng = np.random.default_rng(0)
+    Xe = rng.standard_normal((300, 18, 40)).astype(np.float32)
+    ye = rng.standard_normal((300, 3)).astype(np.float32)
+    he = eg.fit(Xe[:200], ye[:200], Xe[200:], ye[200:], ecfg, seed=1).training_history
+    assert he["epochs"] == 2 and he["stopped_by"] == "max_epochs"
+
+
 def test_esi_window_ends_before_lag_and_ica_removes_blink():
     rec = fake_series(2, n_trials=6)
     eeg_pp, fs, chs = eg.preprocess(rec.eeg, 500.0, rec.ch_names)

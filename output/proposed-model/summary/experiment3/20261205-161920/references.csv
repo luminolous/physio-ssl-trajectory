@@ -1,0 +1,7 @@
+model,history_s,input,seeds,training,r_mean,r_sd,r2_mean,nrmse_mean,source
+ridge (25 lags),0.5,EEG (32 ch),1,data-baselines protocol (lr grid / closed form),0.331,0.068,-0.002,0.33,output/data-baselines/summary/models.md
+EEGNet,0.5,EEG (32 ch),3,data-baselines protocol (lr grid / closed form),0.449,0.075,0.021,0.323,output/data-baselines/summary/models.md
+ShallowConvNet,0.5,EEG (32 ch),3,data-baselines protocol (lr grid / closed form),0.454,0.062,0.002,0.327,output/data-baselines/summary/models.md
+CNN-LSTM,0.5,EEG (32 ch),3,data-baselines protocol (lr grid / closed form),0.499,0.091,0.039,0.317,output/data-baselines/summary/models.md
+EEGNet,2.0,EEG (32 ch),1 2 3,"history ablation, fixed lr 1e-3, wd 0.01",0.576,0.102,0.004,0.319,output/diagnostics/history/summary/summary.md
+CNN-LSTM,2.0,EEG (32 ch),1 2 3,"history ablation, fixed lr 1e-3, wd 0.01",0.588,0.153,0.075,0.3,output/diagnostics/history/summary/summary.md
